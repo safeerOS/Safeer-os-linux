@@ -46,6 +46,9 @@ jobs:
   ruff-nova-koda:
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -83,6 +86,8 @@ jobs:
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
     container:
       image: ubuntu:24.04
       options: --privileged
@@ -112,15 +117,19 @@ jobs:
           node-version: '22'
       - name: PySide6 (QML shell) - the same wheels as the package and the Flatpak
         run: python3 packaging/pyside6_vendor.py build/vendor
+      - name: Branch key for the failed-tests cache (hash, not the raw branch name)
+        # Svetovalec 13. 12. 2026: ime veje v kljucu je lahko predpona kljuca druge veje (a / a-vrata-1), vsebuje »/« in je
+        # lahko dolgo; zgoscena vrednost je vedno enako dolga in brez posebnih znakov.
+        run: echo "PADLI_VEJA=$(printf %s "$GITHUB_REF_NAME" | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
       - name: Failed tests of the previous run of this branch (this part)
         # Lastnik 25. 10. 2026 (»nadaljuj od tam, kjer je preizkus padel«): seznam padlih preizkusov tega dela iz
         # prejsnjega teka iste veje (tudi »Re-run failed jobs«); predpomnilnik veje, datoteka JSON z node id.
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: build/padli.json
-          key: padli-${{ github.ref_name }}-vrata-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: padli-${{ env.PADLI_VEJA }}-vrata-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            padli-${{ github.ref_name }}-vrata-${{ matrix.del }}-
+            padli-${{ env.PADLI_VEJA }}-vrata-${{ matrix.del }}-
       - name: Previously failed tests first (part ${{ matrix.del }} of 6)
         # Samo prej padli preizkusi tega dela (zbere le njihove datoteke): ce padejo znova, del pade v sekundah, ne po
         # celem teku. Sele ko uspejo, tece cel del (naslednji korak).
@@ -176,7 +185,7 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: build/padli.json
-          key: padli-${{ github.ref_name }}-vrata-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: padli-${{ env.PADLI_VEJA }}-vrata-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
   # ---- Nas WebKit enkrat na kljuc (lastnik 25. 10. 2026) ---------------------------------------------------------------
   # actions/cache vidi samo predpomnilnik svoje veje in privzete veje (main): vsaka nova veja je WebKit prevedla znova
   # (oktober 2026: 243 gradenj WebKita, 468 h; isti kljuc 46e9abaa... so zgradile izdaja-132, zdruzi-132b in v1.0.132).
@@ -189,6 +198,7 @@ jobs:
   webkit-kljuc:
     needs: [ruff-nova-koda, hitra-vrata]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
       actions: read
@@ -540,6 +550,9 @@ jobs:
     # GStreamer 1.24 kot Linux Mint 22) z rustup runnerja (cargo iz apt noble je prestar); ~1 min, nato iz predpomnilnika.
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -580,6 +593,9 @@ jobs:
     # predpomnilnika s kljucem iz skripte.
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -621,6 +637,9 @@ jobs:
     # viru ali popravku (kljuc), preizkus brez IPv6 ob vsakem teku.
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -667,6 +686,9 @@ jobs:
     needs: webkit-deb
     # Preizkus brskalnika (packaging/smoke_brskalnik.py): stran, prenos, nastavitve in vstavitev Safeer DRM v okno.
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
     container:
       image: ubuntu:24.04
       options: --privileged
@@ -757,6 +779,9 @@ jobs:
     # rqbit iz rqbit-deb je v /usr/lib/safeer-os/rqbit.
     needs: [webkit-deb, rqbit-deb]
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
     container:
       image: ubuntu:24.04
       options: --privileged
@@ -978,6 +1003,9 @@ jobs:
     # Linux Mint 22), paket z apt --no-install-recommends (kot GDebi) in ldd vticnika brez »not found«.
     needs: [webkit-deb, safeer-os]
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
     container:
       image: ubuntu:24.04
     env:
@@ -1008,6 +1036,9 @@ jobs:
     # very files that go into the release (tools/mint_namestitev).
     needs: [brskalnik, safeer-os]
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -1068,6 +1099,9 @@ jobs:
     # knjiznica nasega WebKita se najde in WebKit se nalozi (pregled Gemini 1.0.131: trditev opomb mora preveriti CI).
     needs: [brskalnik, safeer-os]
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -1102,6 +1136,7 @@ jobs:
     # Koren verige Flatpak: caka na hitra vrata (napaka preizkusa ustavi tek, preden se zacnejo ure gradnje).
     needs: [ruff-nova-koda, hitra-vrata]
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       actions: read
@@ -1148,6 +1183,8 @@ jobs:
     if: needs.webkit-pgo-profil.outputs.run_id == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 340
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -1682,6 +1719,9 @@ jobs:
     # Ta posel zato Scit pozene na pravih: dva vsebnika, »usmerjevalnik« in »racunalnik« (tools/scit_lab).
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -1700,6 +1740,9 @@ jobs:
     # drug profil PGO), artefakta ne nalozi - tak tek ni vir izdaje.
     needs: [brskalnik, safeer-os, flatpak, flatpak-brskalnik]
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -1756,6 +1799,8 @@ jobs:
     needs: webkit-deb
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
     container:
       image: ubuntu:24.04
       options: --privileged
@@ -1794,15 +1839,19 @@ jobs:
           node-version: '22'
       - name: PySide6 (QML shell) - the same wheels as the package and the Flatpak
         run: python3 packaging/pyside6_vendor.py build/vendor
+      - name: Branch key for the failed-tests cache (hash, not the raw branch name)
+        # Svetovalec 13. 12. 2026: ime veje v kljucu je lahko predpona kljuca druge veje (a / a-vrata-1), vsebuje »/« in je
+        # lahko dolgo; zgoscena vrednost je vedno enako dolga in brez posebnih znakov.
+        run: echo "PADLI_VEJA=$(printf %s "$GITHUB_REF_NAME" | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
       - name: Failed tests of the previous run of this branch (this part)
         # Lastnik 25. 10. 2026 (»nadaljuj od tam, kjer je preizkus padel«): seznam padlih preizkusov tega dela iz
         # prejsnjega teka iste veje (tudi »Re-run failed jobs«); predpomnilnik veje, datoteka JSON z node id.
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: build/padli.json
-          key: padli-${{ github.ref_name }}-webkit-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: padli-${{ env.PADLI_VEJA }}-webkit-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            padli-${{ github.ref_name }}-webkit-${{ matrix.del }}-
+            padli-${{ env.PADLI_VEJA }}-webkit-${{ matrix.del }}-
       - name: Previously failed tests first (part ${{ matrix.del }} of 2)
         # Samo prej padli preizkusi tega dela (zbere le njihove datoteke): ce padejo znova, del pade v sekundah, ne po
         # celem teku. Sele ko uspejo, tece cel del (naslednji korak).
@@ -1863,12 +1912,13 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: build/padli.json
-          key: padli-${{ github.ref_name }}-webkit-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: padli-${{ env.PADLI_VEJA }}-webkit-${{ matrix.del }}-${{ github.run_id }}-${{ github.run_attempt }}
   release:
     # Beta oznake (v1.0.128-beta.1) gredo v posel beta-izdaja (osnutek predizdaje), nikoli v stabilno izdajo.
     # Brez needs: ob oznaki se nic ne gradi; paketi so iz zelenega teka veje istega commita (tools/ci_izdaja.py).
     if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-beta.')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     concurrency:
       group: release-${{ github.ref_name }}
       cancel-in-progress: false
@@ -1964,6 +2014,7 @@ jobs:
     # ko je beta seznam (razlicice-beta.json, tools/beta_seznam.py) podpisan in na safeer.si.
     if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-beta.')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     concurrency:
       group: release-${{ github.ref_name }}
       cancel-in-progress: false
