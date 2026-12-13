@@ -8,6 +8,8 @@ import yaml
 KOREN = pathlib.Path(__file__).resolve().parent.parent
 DELOVNI = sorted(f for f in (KOREN / ".github" / "workflows").iterdir() if f.suffix in (".yml", ".yaml"))
 
+ST_SHRANJEVANJ = 11
+
 
 class _BrezPodvojenih(yaml.SafeLoader):
     pass
@@ -55,7 +57,9 @@ class CiVarnost(unittest.TestCase):
                         pogoj = str(k.get("if", "")).strip()
                         self.assertTrue(pogoj.startswith("github.event_name != 'pull_request' &&"), f"{f.name}:{ime}")
                         self.assertNotIn("||", pogoj, f"{f.name}:{ime}")
-        self.assertGreater(n, 0)
+        # Zaklenjeno stevilo (svetovalec 13. 12. 2026): nov ali odstranjen cache/save zahteva zavestno spremembo tega stevila.
+        self.assertEqual(n, ST_SHRANJEVANJ, f"stevilo actions/cache/save je {n}, pricakovano {ST_SHRANJEVANJ}: preveri nov ali "
+                         "odstranjen korak (pogoj != pull_request) in popravi ST_SHRANJEVANJ")
 
     def test_kljuc_predpomnilnika_brez_surovega_imena_veje(self):
         for f in DELOVNI:
