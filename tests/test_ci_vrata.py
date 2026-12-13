@@ -168,7 +168,7 @@ class DelovniTok(unittest.TestCase):
                 self.assertIn("${{ matrix.del }}", obnovi["with"]["key"])
                 self.assertIn("${{ github.run_attempt }}", obnovi["with"]["key"])      # tudi »Re-run failed jobs«
                 self.assertTrue(obnovi["with"]["restore-keys"].strip().endswith("-${{ matrix.del }}-"))
-                self.assertTrue(shrani["if"].startswith("always()"))
+                self.assertTrue(shrani["if"].startswith("github.event_name != 'pull_request' && always()"))  # PR ne zapisuje (Suricode 13. 12. 2026)
                 najprej = p["steps"][i_najprej]["run"]
                 self.assertIn("--safeer-najprej-padli", najprej)
                 self.assertIn("--safeer-webkit=%s --safeer-del=${{ matrix.del }}/%d" % (nacin, deli), najprej)
