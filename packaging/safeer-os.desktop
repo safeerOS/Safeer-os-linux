@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Safeer OS
+Name[sl]=Safeer OS
+Comment=Your computer in your hands – apps, files, devices and settings in one place
+Comment[sl]=Tvoj računalnik v rokah – programi, datoteke, naprave in nastavitve na enem mestu
+Exec=safeer-os --okno
+Icon=safeer-os
+Terminal=false
+Categories=System;
+Keywords=Safeer;OS;launcher;home;
+StartupWMClass=safeer-os
+# Na Cinnamonu je Safeer OS namizno okolje (Safeer Cinnamon, delovna povrsina): stare lupine v oknu meni ne ponuja.
+NotShowIn=X-Cinnamon;

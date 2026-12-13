@@ -1,0 +1,453 @@
+/* Katalog Medijskega centra (Linux): mreza plakatov, zvrsti, seznami predvajanja, podrobnosti, dodatki in viri.
+   Pravila so prenesena iz Safeer OS za Windows (assets/os/os.css, razredi .media-*) in preimenovana v .kat-*,
+   da se ne mesajo z razredi krajevne knjiznice (.media-*) na tej strani. */
+:root { --vnos: #111b27; }
+[hidden].kat, .kat [hidden], .kat-podrobnosti[hidden], .kat-seznam-meni[hidden] { display: none !important; }
+.kat { margin: 6px 0 26px; }
+/* Brez krajevnih vsebin v izbrani kategoriji gre katalog pred prazno knjiznico; z vsebino kataloga uvodne plosce ni. */
+.media-glavni { display: flex; flex-direction: column; }
+#r-media.brez-krajevnega .kat { order: -1; }
+#r-media.ima-katalog.brez-krajevnega .media-prazno { display: none; }
+#r-media.ima-katalog.brez-krajevnega #mediaMreza, #r-media.ima-katalog.brez-krajevnega #mediaVec { display: none; }
+.kat-glava { align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.kat-orodja { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.kat-orodja .gumb { min-height: 42px; }
+/* 18. 10. 2026: tu je bil ostanek pravila .kat-trak (brez izbirnika); brskalnik je zato zavrgel naslednje pravilo
+   in »+« (na seznam) ni bil nikoli postavljen na kartico - stal je pod izvajalcem. */
+.kat-kartica .kat-odstrani, .kat-kartica .kat-na-seznam { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(3,7,10,.82); color: #fff; font-size: 14px; opacity: 0; transition: opacity .15s ease; }
+.kat-kartica:hover .kat-odstrani, .kat-kartica:focus-visible .kat-odstrani, .kat-kartica:hover .kat-na-seznam, .kat-kartica:focus-visible .kat-na-seznam { opacity: 1; }
+.kat-kartica .kat-odstrani:hover { background: var(--rdeca); }
+.kat-kartica .kat-na-seznam:hover { background: var(--zelena); color: #060b11; }
+.kat-seznam-meni { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 8px; width: min(320px, 86vw); max-height: 60vh; overflow: auto;
+  padding: 14px; background: var(--vnos); border: 1px solid rgba(138, 199, 255, .4); border-radius: 14px; box-shadow: 0 22px 60px rgba(0,0,0,.6); }
+.kat-seznam-meni b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kat-seznam-meni .gumb { justify-content: flex-start; }
+.kat-seznam-meni form { display: flex; gap: 8px; }
+.kat-seznam-meni input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--rob); border-radius: 10px; background: rgba(255,255,255,.06); color: inherit; outline: 0; }
+.kat-seznam-meni input:focus { border-color: var(--zelena); }
+.kat-prazno { margin: 18px 0; }
+.kat-predvajaj-film { padding: 14px 28px; font-size: 18px; margin-top: 12px; }
+.kat-viri-plosca { width: min(860px, 92vw); max-height: 88vh; overflow: auto; }
+.kat-dodaj-streznik [hidden] { display: none; }
+.kat-vir-sporocilo { min-height: 20px; }
+.kat-vir-sporocilo .gumb { margin-top: 8px; }
+.kat-katalog .prazno, .kat-epizode .prazno { color: var(--medlo); padding: 14px 0; }
+@media (max-width: 900px) {
+  .kat-dodaj-vir { grid-template-columns: 1fr; }
+  .kat-epizoda { grid-template-columns: 110px minmax(0,1fr); }
+  .kat-epizoda>img { width: 110px; height: 62px; }
+  .kat-epizoda .gumb { grid-column: 1 / -1; }
+  .kat-podrobnosti-junak { grid-template-columns: 100px minmax(0,1fr); }
+  .kat-podrobnosti-junak>img { width: 100px; height: 150px; }
+}
+.kat-napaka { max-width:680px;margin:18px auto;padding:18px 22px;border:1px solid rgba(235,87,87,.45);border-radius:14px;background:rgba(235,87,87,.09);text-align:center;font-weight:650;color:var(--rdeca) }
+.kat-napaka.kat-opozorilo { border-color:rgba(138, 199, 255, .35);background:rgba(138, 199, 255, .08);color:var(--besedilo);font-weight:550 }
+/* Zvrsti se prelomijo v vec vrstic: nicesar v medijskem centru ni treba pomikati v desno. */
+.kat-zanri { display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 5px }
+/* Izbira jezika vsebine je v glavi kataloga ob razvrstitvi in virih (edino mesto za jezik). */
+.kat-jezik { flex:none;padding:8px 0 5px }
+.kat-jezik select { height:38px;max-width:240px;padding:0 12px;border:1px solid var(--rob);border-radius:999px;background:var(--vnos);color:var(--besedilo);font-weight:650 }
+.kat-jezik select:focus { outline:0;border-color:var(--zelena) }
+.kat-jezik.izbran select { color:var(--zelena);border-color:var(--zelena) }
+.kat-zanri button, .kat-sezone button { flex:none;padding:8px 14px;border:1px solid var(--rob);border-radius:999px;background:rgba(255,255,255,.035);color:var(--medlo);font-weight:650 }
+.kat-zanri button:hover, .kat-zanri button.izbran, .kat-sezone button:hover, .kat-sezone button.izbran { color:#060b11;background:var(--zelena);border-color:var(--zelena);box-shadow:0 0 22px rgba(138, 199, 255, .24) }
+.kat-povzetek { min-height:24px;margin:12px 0;color:var(--medlo);font-size:14px }
+.kat-katalog { display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px }
+.kat-kartica { position:relative;min-height:270px;padding:0;overflow:hidden;border:1px solid var(--rob);border-radius:16px;background:var(--kartica);text-align:left }
+.kat-kartica:hover, .kat-kartica:focus-visible { border-color:var(--zelena);transform:translateY(-3px);outline:0;box-shadow:0 16px 34px rgba(0,0,0,.32) }
+.kat-kartica img { display:block;width:100%;height:220px;object-fit:cover;background:#111923 }
+.kat-kartica .kat-brez-slike { height:220px;display:grid;place-items:center;background:linear-gradient(135deg,#13242a,#101722) }
+.kat-kartica .kat-brez-slike svg { width:44px;height:44px;color:var(--zelena) }
+.kat-kartica .kat-podatki { display:block;padding:12px }
+.kat-kartica b { display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.kat-kartica .kat-meta { display:flex;justify-content:space-between;gap:8px;margin-top:5px;color:var(--medlo);font-size:11px;text-transform:uppercase }
+.kat-kartica .kat-kakovost, .kat-kartica .kat-ocena { position:absolute;top:9px;padding:4px 7px;border-radius:7px;background:rgba(3,7,10,.86);font-size:11px;font-weight:750 }
+.kat-kartica .kat-kakovost { right:9px;color:var(--zelena) }
+/* Kakovost · jezik · vir v eni diskretni vrstici pod naslovom (lastnik, 17. 10. 2026). */
+.kat-kartica .kat-vir-vrstica { display:block;margin-top:4px;overflow:hidden;color:var(--medlo);font-size:11px;text-overflow:ellipsis;white-space:nowrap }
+.kat-kartica .kat-ocena { left:9px;color:#ffd466 }
+.kat-podrobnosti { position:fixed;inset:18px;z-index:40;overflow:auto;padding:22px 26px 38px;border:1px solid rgba(138, 199, 255, .4);border-radius:22px;background:radial-gradient(circle at 90% 0,rgba(56,189,248,.15),transparent 36%),#081018;box-shadow:0 28px 90px rgba(0,0,0,.8) }
+.kat-podrobnosti-glava { position:sticky;top:-22px;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:14px 0;background:rgba(8,16,24,.94);backdrop-filter:blur(12px) }
+.kat-podrobnosti-junak { display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;align-items:center;max-width:1000px;margin:10px 0 24px }
+.kat-podrobnosti-junak>img { width:150px;height:220px;object-fit:cover;border-radius:16px;border:1px solid var(--rob) }
+.kat-podrobnosti-junak h2 { margin:0 0 8px;font-size:34px }
+.kat-podrobnosti-junak p { max-width:75ch;color:var(--medlo);line-height:1.55 }
+.kat-podrobnosti-junak .kat-detail-meta { color:var(--zelena);font-weight:700 }
+.kat-sezone { display:flex;flex-wrap:wrap;gap:9px;margin:10px 0 24px }
+.kat-epizode { display:flex;flex-direction:column;gap:10px }
+.kat-epizoda { display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px;border:1px solid var(--rob);border-radius:15px;background:rgba(255,255,255,.035) }
+.kat-epizoda:hover { border-color:var(--zelena) }
+.kat-epizoda>img { width:170px;height:96px;object-fit:cover;border-radius:10px }
+.kat-epizoda-info b, .kat-epizoda-info small { display:block }
+.kat-epizoda-info small { margin-top:4px;color:var(--zelena) }
+.kat-epizoda-info p { margin:6px 0 0;color:var(--medlo);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden }
+.kat-dodaj-vir { display:grid;grid-template-columns:minmax(170px,.7fr) minmax(220px,1.3fr) minmax(130px,.6fr) auto;gap:10px;margin:14px 0 6px }
+/* Spletni vir ima samo naslov, ime in gumb: naslov dobi sirino. */
+@media (min-width: 901px) { #mediaDodajVir { grid-template-columns:minmax(260px,1.9fr) minmax(130px,.7fr) auto } }
+.kat-dodaj-vir input { min-width:0;height:44px;padding:0 13px;border:1px solid var(--rob);border-radius:11px;background:rgba(255,255,255,.06);outline:0 }
+.kat-dodaj-vir select { height:44px;padding:0 10px;border:1px solid var(--rob);border-radius:11px;background:var(--vnos);color:var(--besedilo);font:inherit;font-size:14px;outline:0;color-scheme:dark }
+.kat-dodaj-vir input:focus { border-color:var(--zelena) }
+.kat-viri { display:flex;flex-direction:column;gap:7px;margin-top:12px }
+.kat-vir { display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--rob);border-radius:12px;background:var(--kartica) }
+.kat-vir>svg { color:var(--zelena) }
+.kat-vir div { flex:1;min-width:0 }
+.kat-vir b, .kat-vir small { display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.kat-vir small { color:var(--medlo) }
+.kat-vir .kat-vir-napaka { color:var(--rdeca) }
+.kat-vir .gumb-ikona { width:36px;height:36px;display:grid;place-items:center;border-radius:9px;color:var(--medlo) }
+.kat-vir .gumb-ikona:hover { background:rgba(255,255,255,.07);color:var(--zelena) }
+.kat-kje-gledati { margin:20px 0 24px;padding:16px 18px;background:rgba(15,23,34,.72);border:1px solid var(--rob);border-radius:14px }
+.kat-kje-gledati h3 { margin:0 0 12px }
+.kat-kje-gledati-skupina { margin:14px 0 }
+.kat-kje-gledati-skupina h4 { margin:0 0 8px;color:var(--medlo);font-size:14px }
+.kat-ponudniki { display:flex;flex-wrap:wrap;gap:10px }
+.kat-ponudnik { display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 12px;color:var(--besedilo);background:rgba(255,255,255,.05);border:1px solid var(--rob);border-radius:10px;cursor:pointer }
+.kat-ponudnik:hover { border-color:var(--zelena) }
+.kat-ponudnik img { width:28px;height:28px;object-fit:contain;border-radius:6px }
+.kat-kje-gledati-vira { margin:12px 0 0;color:var(--medlo);font-size:12px }
+.kat-kartica { transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease }
+.kat-kartica:focus-visible { box-shadow:0 0 0 3px rgba(138, 199, 255, .24),0 16px 34px rgba(0,0,0,.32) }
+.kat-skupina { grid-column: 1 / -1; margin: 18px 0 2px; color: var(--medlo); font-size: 15px; }
+.kat-razvrsti { display:flex;align-items:center;gap:8px;color:var(--medlo);font-size:13px }
+.kat-razvrsti select { height:42px;padding:0 12px;color:var(--besedilo);background:var(--vnos);border:1px solid var(--rob);border-radius:11px }
+.kat-razvrsti select:focus { outline:0;border-color:var(--zelena) }
+.kat-filter-viri { position:relative }
+.kat-filter-viri>.gumb.aktiven { border-color:var(--zelena);color:var(--zelena) }
+.kat-viri-filter { position:absolute;right:0;top:calc(100% + 8px);z-index:50;width:min(360px,86vw);max-height:60vh;overflow:auto;padding:14px;background:var(--vnos);border:1px solid rgba(138, 199, 255, .4);border-radius:14px;box-shadow:0 22px 60px rgba(0,0,0,.6) }
+.kat-viri-filter label { display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border-radius:9px;cursor:pointer }
+.kat-viri-filter label:hover { background:rgba(255,255,255,.05) }
+.kat-viri-filter label b, .kat-viri-filter label small { display:block }
+.kat-viri-filter label small { color:var(--medlo);font-size:12px }
+.kat-viri-filter input[type=checkbox] { margin-top:3px;accent-color:var(--zelena) }
+.kat-viri-filter-lokalno { border-bottom:1px solid var(--rob);margin-bottom:6px;padding-bottom:12px!important }
+.kat-viri-filter-seznam.onemogoceno { opacity:.45;pointer-events:none }
+.kat-viri-filter-noga { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rob) }
+.kat-viri-filter-noga small { color:var(--medlo);font-size:12px }
+.kat-seznami { margin: 14px 0 4px; }
+.kat-seznami h3 { margin: 0 0 10px; font-size: 16px; }
+.kat-seznami-vrsta { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.kat-seznam-kartica { display: flex; align-items: center; gap: 12px; min-width: 220px; max-width: 320px; padding: 8px 14px 8px 8px; border: 1px solid var(--rob); border-radius: 14px; background: var(--kartica); text-align: left; }
+.kat-seznam-kartica:hover, .kat-seznam-kartica:focus-visible { border-color: var(--zelena); outline: 0; }
+.kat-seznam-kartica img, .kat-seznam-kartica .kat-brez-slike { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; display: grid; place-items: center; background: linear-gradient(135deg,#13242a,#101722); }
+.kat-seznam-kartica .kat-brez-slike svg { width: 26px; height: 26px; color: var(--zelena); }
+.kat-seznam-kartica b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
+.kat-seznam-kartica small { color: var(--medlo); }
+.kat-seznam-uvoz { display: flex; gap: 8px; align-items: center; flex: 1 1 320px; min-width: 280px; }
+.kat-seznam-uvoz input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--rob); border-radius: 12px; background: var(--kartica); color: inherit; }
+.kat-seznam-uvoz input:focus { border-color: var(--zelena); outline: 0; }
+.kat-seznam-glava { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.kat-seznam-glava h3 { margin: 0; font-size: 20px; }
+.kat-seznam-glava small { color: var(--medlo); flex: 1; }
+.kat-yt-racun { display: grid; gap: 10px; margin-top: 18px; }
+.kat-seznam-meni { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--rob); border-radius: 12px; background: var(--kartica); }
+.kat-seznam-meni input { height: 40px; min-width: 200px; padding: 0 12px; border: 1px solid var(--rob); border-radius: 10px; background: transparent; color: inherit; }
+.kat-kartica .kat-odstrani { position: absolute; left: 9px; top: 9px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(3,7,10,.86); color: #fff; font-size: 14px; opacity: 0; }
+.kat-kartica:hover .kat-odstrani, .kat-kartica:focus-visible .kat-odstrani { opacity: 1; }
+.kat-kartica .kat-odstrani:hover { background: #b3261e; }
+.kat-viri-plosca { left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: calc(100vw - 32px); }
+.kat-viri-plosca .gumbi { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.kat-viri-plosca h3 { margin: 4px 0 6px; }
+.kat-predvajaj-film { align-self: flex-start; }
+.kat-podrobnosti-junak h2 { color: var(--besedilo); text-transform: none; letter-spacing: -.01em; }
+/* »Na tvojih napravah«: kar je prenesla katera koli naprava v Safeer Linku. Mreza kot katalog (do 0.4.65 polica,
+   ki jo je bilo treba pomikati v desno); dve vrstici, vec odpre »Pokaži vse«. */
+.kat-knjiznica { margin: 14px 0 6px; }
+.kat-knjiznica h3 { margin: 0 0 10px; font-size: 16px; }
+.kat-knjiznica-vrsta { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 14px; padding: 5px 2px 12px; }
+.kat-knjiznica-vrsta .kat-kartica { width: auto; }
+.kat-knjiznica-glava { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.kat-knjiznica-glava h3 { margin: 0; }
+.kat-knjiznica-glava button { padding: 6px 10px; border-radius: 10px; color: var(--zelena); font-size: 14px; font-weight: 650; }
+.kat-knjiznica-glava button:hover, .kat-knjiznica-glava button:focus-visible { background: rgba(138, 199, 255, .12); outline: 0; }
+.kat-kartica.kat-vse { display: grid; place-items: center; align-content: center; gap: 8px; padding: 12px; text-align: center; color: var(--zelena); font-weight: 700; }
+.kat-kartica.kat-vse small { color: var(--medlo); font-weight: 500; }
+/* Pod naslovom v dveh vrsticah: naprava, ki film hrani, in velikost (ali da se se prenasa) - ime naprave ni odrezano na par crk. */
+.kat-knjiznica-vrsta .kat-kartica .kat-meta { display: flex; flex-direction: column; align-items: stretch; gap: 2px; text-transform: none; font-size: 12px; }
+.kat-knjiznica-vrsta .kat-kartica .kat-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kat-kartica .kat-odstrani.potrdi { width: auto; padding: 0 10px; border-radius: 13px; background: #b3261e; opacity: 1; font-size: 12px; font-weight: 700; }
+.kat-kartica.kat-caka { opacity: .55; pointer-events: none; }
+/* Izbris vira, ki je enak na vseh napravah v Linku: prvi klik vprasa. */
+.kat-vir .gumb-ikona.potrdi { width: auto; padding: 0 12px; border-radius: 12px; background: #b3261e; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+/* »Obdrži«: zaznamek v desnem zgornjem kotu plakata; pri obdrzanem prenosu je vedno viden. */
+.kat-kartica .kat-obdrzi { position: absolute; right: 9px; top: 9px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(3,7,10,.86); color: #fff; opacity: 0; }
+.kat-kartica:hover .kat-obdrzi, .kat-kartica:focus-visible .kat-obdrzi, .kat-kartica .kat-obdrzi.je { opacity: 1; }
+.kat-kartica .kat-obdrzi.je, .kat-kartica .kat-obdrzi:hover { background: var(--zelena); color: #060b11; }
+.kat-knjiznica-vrsta .kat-kartica .kat-meta .kat-obdrzano { color: var(--zelena); }
+
+/* Izbran jezik: vsebina, katere jezika vir ne pove, pride za vsebino v izbranem jeziku (lastnik, 11. 10. 2026). */
+.kat-jezik-neznan { grid-column: 1 / -1; margin: 14px 0 2px; }
+.kat-jezik-neznan h3 { margin: 0 0 2px; font-size: 16px; }
+.kat-jezik-neznan p { margin: 0; }
+
+/* Najhitrejsa pot do dodatkov Stremio v oknu Dodatki in viri. */
+.kat-stremio-pot { display: flex; align-items: center; gap: 14px; margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px;
+  background: rgba(138, 199, 255, .08); border: 1px solid rgba(138, 199, 255, .25); }
+.kat-stremio-pot .gumb { flex: none; }
+.kat-stremio-pot p { margin: 0; }
+
+/* ---- 14. 10. 2026: glava kataloga z vsemi izbirami, zvrsti v svoji vrstici, plakati enake velikosti,
+   samodejno nalaganje naslednje strani in prazno stanje z enim dejanjem. */
+.kat-naslov { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex-wrap: wrap; }
+.kat-naslov .kat-povzetek { min-height: 0; margin: 0; font-size: 14px; color: var(--medlo); }
+.kat-glava .kat-orodja { gap: 8px; }
+.kat-orodja .kat-jezik { padding: 0; }
+.kat-orodja .kat-jezik select, .kat-orodja .kat-razvrsti select, .kat-filter-viri > .gumb { height: 42px; border-radius: 11px; font-size: 14px; }
+.kat-orodja .kat-jezik select { padding: 0 12px; font-weight: 500; }
+.kat-filter-viri > .gumb { padding: 0 14px; }
+.kat-zanri { padding: 0 0 16px; }
+.kat-zanri button { padding: 8px 16px; font-size: 14px; }
+.kat-zanri button.izbran { box-shadow: none; }
+.kat-katalog { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+.kat-kartica { min-height: 0; display: flex; flex-direction: column; }
+.kat-kartica img, .kat-kartica .kat-brez-slike { height: auto; aspect-ratio: 2 / 3; }
+/* Glasba in radio nimata plakatov: kvadrat namesto visokega praznega okvirja. */
+#r-media .kat-katalog .kat-brez-slike { aspect-ratio: 1 / 1; background: var(--media-povrsina); }
+.kat-kartica .kat-podatki { flex: 1; padding: 10px 12px 12px; }
+/* Naslov v najvec dveh vrsticah (prej ena vrstica s tremi pikami ze pri kratkih naslovih). */
+.kat-kartica b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  line-height: 1.3; min-height: 2.6em; font-size: 15px; overflow-wrap: anywhere; }
+.kat-kartica .kat-meta { text-transform: none; font-size: 13px; margin-top: 4px; }
+.kat-kartica .kat-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kat-skupina { margin: 16px 0 0; font-size: 17px; font-weight: 600; color: var(--besedilo); }
+.kat-nalaganje { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; margin: 16px 0; color: var(--medlo); font-size: 14px; }
+.kat-nalaganje[hidden] { display: none; }
+.kat-vrtavka { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rob); border-top-color: var(--zelena); }
+.kat-nalaganje.napaka .kat-vrtavka { display: none; }
+/* Oznaka konca mreze (opazovalec neskoncnega drsenja) je vedno v postavitvi; vrtavka in »Nalagam vec« se pokazeta in
+   vrtita samo med nalaganjem (.nalaga). Neskoncna animacija pod robom zaslona je sicer 26. 10. 2026 drzala okno
+   Safeer Player na ~60 slikah/s tudi v mirovanju. */
+.kat-nalaganje:not(.nalaga):not(.napaka) > * { visibility: hidden; }
+/* Filter Usenet: naslednja stran na zahtevo (gumb »Nalozi vec« kot na TV), vrtavke ni. */
+.kat-nalaganje.rocno > #katNalaganjeVec { visibility: visible; }
+.kat-nalaganje.rocno .kat-vrtavka { display: none; }
+@media (prefers-reduced-motion: no-preference) { .kat-nalaganje.nalaga .kat-vrtavka { animation: kat-vrti .8s linear infinite; } }
+@keyframes kat-vrti { to { transform: rotate(360deg); } }
+.kat-prazno { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 16px 0; padding: 40px 24px; text-align: center;
+  border: 1px solid var(--rob); border-radius: 16px; background: var(--media-povrsina); }
+.kat-prazno p { max-width: 52ch; font-size: 16px; }
+/* Zakaj ni kljucev z drugih naprav (polje »uskladitev«): opozorilo, ne napaka. */
+.kat-prazno p.kat-prazno-uskladitev { font-size: 14px; color: var(--opozorilo); }
+html.kavc .kat-katalog { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+/* Osebne police (lastnik, 14. 10. 2026): vodoravne vrste istih kartic kot katalog, na vrhu zavihka; brez praznih polic. */
+.media-police[hidden], .kat-meni-kartice[hidden], .media-naslednja[hidden] { display: none !important; }
+.media-police { order: -2; display: flex; flex-direction: column; gap: 20px; margin: 2px 0 22px; }
+.media-polica { min-width: 0; }
+.media-polica-naslov { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+.media-polica-vrsta { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 14px; scroll-snap-type: x proximity;
+  scrollbar-width: thin; scrollbar-color: var(--rob) transparent; }
+.media-polica-vrsta > .kat-kartica { flex: 0 0 160px; scroll-snap-align: start; }
+.kat-plakat .kat-naslednja { position: absolute; top: 9px; left: 9px; padding: 4px 7px; border-radius: 7px; background: var(--zelena);
+  color: var(--zelena-temna); font-size: 11px; font-weight: 800; }
+/* Zvok: kvadratna slika 150 px namesto plakata 220 px; znacke in merilo sledijo spodnjemu robu slike. */
+.media-polica.zvok .kat-kartica { min-height: 0; }
+.media-polica.zvok .kat-kartica .kat-brez-slike, .media-polica.zvok .kat-kartica img { height: 150px; aspect-ratio: auto; }
+/* Slika kartice v ovoju: merilo napredka na njenem spodnjem robu, srcek levo in »ogledano« desno nad njim. */
+.kat-plakat { position: relative; display: block; flex: none; }
+.kat-plakat .kat-merilo { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--media-merilo); }
+.kat-plakat .kat-merilo i { display: block; height: 100%; background: var(--zelena); }
+.kat-plakat .kat-srce, .kat-plakat .kat-ogledano, .media-kartica-art .kat-srce, .media-kartica-art .kat-ogledano {
+  position: absolute; bottom: 10px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--media-znacka); }
+.kat-srce { left: 9px; color: var(--rdeca); }
+.media-kartica-art .kat-srce { bottom: 40px; }      /* nad oznako »Nadaljuj · 10:00« krajevne kartice */
+.kat-ogledano { right: 9px; color: var(--zelena); }
+.kat-srce svg, .kat-ogledano svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.kat-srce svg { fill: currentColor; }
+.media-skladba-odpri .kat-srce, .media-vir .kat-srce { position: static; flex: none; display: grid; place-items: center; width: 22px; height: 22px; }
+/* »⋯« z misko (tipkovnica ima tipko Meni): viden ob prehodu ali izboru kartice. */
+.kat-vec { position: absolute; top: 8px; right: 8px; z-index: 1; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--media-znacka); color: var(--besedilo); opacity: 0; transition: opacity .15s ease; }
+.kat-vec svg { width: 18px; height: 18px; stroke-width: 3; }
+.kat-vec:hover { background: var(--zelena); color: var(--zelena-temna); }
+.kat-kartica:hover .kat-vec, .kat-kartica:focus-visible .kat-vec, .media-kartica:hover .kat-vec, .media-kartica-odpri:focus-visible .kat-vec,
+.media-skladba:hover .kat-vec, .media-skladba-odpri:focus-visible .kat-vec, .media-tok:hover .kat-vec, .media-vir:focus-visible .kat-vec { opacity: 1; }
+.media-kartica .kat-vec { right: auto; left: 7px; top: 7px; }
+.media-skladba .kat-vec, .media-tok .kat-vec { top: 50%; right: 44px; transform: translateY(-50%); }
+.kat-meni-kartice { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 4px; min-width: 240px; max-width: min(340px, 86vw); padding: 8px;
+  background: var(--media-meni); border: 1px solid var(--rob); border-radius: 14px; box-shadow: var(--senca); }
+.kat-meni-kartice b { padding: 6px 10px 8px; color: var(--medlo); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kat-meni-kartice [role=menuitem] { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-align: left; }
+.kat-meni-kartice [role=menuitem] svg { width: 18px; height: 18px; color: var(--zelena); }
+.kat-meni-kartice [role=menuitem]:hover, .kat-meni-kartice [role=menuitem]:focus-visible { background: var(--media-poudarek); outline: 0; }
+/* Podrobnosti: srcek in ogledano kot prava gumba; epizoda z oznako ogledano. */
+.kat-detail-dejanja { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+/* »Predvajaj na TV« ob epizodi: pod opisom, ne nov stolpec vrstice. */
+.kat-epizoda-info .kat-gumb-tv { margin-top: 8px; }
+.kat-gumb-tv svg { width: 16px; height: 16px; }
+.kat-detail-dejanja .gumb { display: inline-flex; align-items: center; gap: 8px; }
+.kat-detail-dejanja .gumb svg { width: 18px; height: 18px; }
+.kat-gumb-srce[aria-pressed=true] svg { color: var(--rdeca); fill: currentColor; }
+.kat-gumb-ogledano[aria-pressed=true] svg { color: var(--zelena); }
+.kat-epizoda { grid-template-columns: 170px minmax(0, 1fr) auto auto; }
+.kat-epizoda-ogledano { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--rob); border-radius: 50%; color: var(--medlo); }
+.kat-epizoda-ogledano[aria-pressed=true] { color: var(--zelena-temna); background: var(--zelena); border-color: var(--zelena); }
+.kat-epizoda.ogledana .kat-epizoda-info { opacity: .72; }
+.kat-epizoda.brez-slike { grid-template-columns: minmax(0, 1fr) auto auto; }
+@media (max-width: 900px) { .kat-epizoda { grid-template-columns: 110px minmax(0, 1fr) auto; } }
+/* Naslednja epizoda: plosca spodaj desno z odstevanjem (OK = predvajaj zdaj, Nazaj = ne zdaj). */
+.media-naslednja { position: fixed; right: 24px; bottom: 96px; z-index: 55; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px 16px;
+  width: min(460px, calc(100vw - 48px)); padding: 14px; background: var(--media-meni); border: 1px solid var(--zelena); border-radius: 18px; box-shadow: var(--senca);
+  animation: media-naslednja-noter .25s ease-out; }
+.media-naslednja-slika { width: 112px; height: 63px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--media-povrsina); color: var(--zelena); }
+.media-naslednja-slika img { width: 100%; height: 100%; object-fit: cover; }
+.media-naslednja-besedilo { min-width: 0; display: grid; gap: 2px; align-content: center; }
+.media-naslednja-besedilo small { color: var(--zelena); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.media-naslednja-besedilo b, .media-naslednja-besedilo span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.media-naslednja-besedilo span { color: var(--medlo); font-size: 13px; }
+.media-naslednja-gumbi { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; }
+@keyframes media-naslednja-noter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .media-naslednja { animation: none; } .kat-vec { transition: none; } }
+/* Logotipi TV kanalov in radijskih postaj: celi, na sredini, na svetli podlagi (14. 10. 2026). */
+.kat-plakat.kat-logotip { background: var(--media-logotip-podlaga); }
+/* Twitch (core/twitch.py): predogled prenosa je 16:9, slika kanala kvadratna. */
+.kat-plakat.kat-siroko img { aspect-ratio: 16 / 9; }
+.kat-plakat.kat-kvadrat img { aspect-ratio: 1 / 1; }
+.kat-plakat.kat-logotip img { object-fit: contain; padding: 18%; box-sizing: border-box; background: var(--media-logotip-podlaga); }
+
+/* Vticniki strežnika Jellyfin (core/jellyfin_vticniki.py) - barve samo iz tokens.css. */
+.jf-plosca { width: min(820px, 92vw); }
+.jf-sekcija { margin: 16px 0 4px; display: grid; gap: 8px; }
+.jf-sekcija h4 { margin: 0; font-size: 15px; color: var(--besedilo); }
+.jf-sekcija h5 { margin: 8px 0 0; font-size: 13px; color: var(--medlo); font-weight: 650; }
+.jf-paket { align-items: flex-start; }
+.jf-paket b small { display: inline; color: var(--tise); font-weight: 500; margin-left: 6px; }
+.jf-paket .jf-opis { white-space: normal; overflow: visible; color: var(--medlo); }
+.jf-paket > .gumb, .jf-paket > .jf-stikalo, .jf-paket > .jf-ni { flex: none; align-self: center; }
+.jf-ni { color: var(--tise); }
+.jf-znacke { display: flex; flex-wrap: wrap; gap: 6px; margin: 3px 0; }
+.jf-znacka { padding: 1px 8px; border: 1px solid var(--rob); border-radius: 999px; font-size: 11px; color: var(--medlo); }
+.jf-znacka.jf-tretja { border-color: var(--opozorilo); color: var(--opozorilo); }
+.jf-znacka.jf-zna { border-color: var(--ok); color: var(--ok); }
+.jf-stanje { color: var(--medlo); }
+.jf-stanje-Malfunctioned, .jf-stanje-NotSupported { color: var(--rdeca); }
+.jf-stanje-Restart, .jf-stanje-Deleted { color: var(--opozorilo); }
+.jf-stikalo { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--medlo); }
+.jf-stikalo input { width: 18px; height: 18px; accent-color: var(--zelena); }
+.jf-opozorilo { padding: 10px 12px; border: 1px solid var(--opozorilo); border-radius: 12px; color: var(--opozorilo); }
+.jf-zagon { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; padding: 10px 12px;
+  border: 1px solid var(--opozorilo); border-radius: 12px; background: var(--kartica); }
+.jf-zagon p { margin: 0; color: var(--opozorilo); }
+.jf-kategorija { border: 1px solid var(--tanka); border-radius: 12px; padding: 6px 10px; }
+.jf-kategorija summary { cursor: pointer; padding: 6px 2px; font-weight: 650; color: var(--besedilo); }
+.jf-kategorija summary small { color: var(--tise); font-weight: 500; margin-left: 6px; }
+.jf-kategorija summary:focus-visible, .jf-stikalo input:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.jf-kategorija .kat-vir { margin: 6px 0; }
+.jf-plosca .gumb.potrdi { background: var(--rdeca); color: var(--zelena-temna); }
+.kat-vir-vticniki { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Razlicice naslova v podrobnostih: en seznam vseh moznosti predvajanja (toki dodatkov in streznikov, vgrajeni viri). */
+.kat-razlicice { margin:14px 0 0;max-width:720px }
+.kat-razlicice h4 { margin:0 0 8px;color:var(--medlo);font-size:14px }
+.kat-razlicice-epizoda { margin:-4px 0 10px 12px }
+.kat-razlicice-seznam { display:flex;flex-direction:column;gap:6px }
+.kat-razlicica { display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;
+  padding:10px 14px;border:1px solid var(--rob);border-radius:12px;background:var(--kartica);color:var(--besedilo);font:inherit;cursor:pointer }
+.kat-razlicica:hover { background:var(--media-poudarek) }
+.kat-razlicica:focus-visible { outline:3px solid var(--fokus);outline-offset:2px }
+.kat-razlicica.izbrana { border-color:var(--zelena);background:var(--izbrano) }
+.kat-razlicica-ime { font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.kat-razlicica-opis { color:var(--medlo);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.kat-razlicica-oznake { display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap }
+.kat-razlicica-znacka { padding:2px 8px;border-radius:999px;border:1px solid var(--rob);color:var(--medlo);font-size:12px }
+.kat-razlicica-znacka.privzeta, .kat-razlicica-znacka.izbrana { color:var(--zelena);border-color:var(--zelena) }
+.kat-razlicica-znacka.najhitrejsi { color:var(--ok);border-color:var(--ok) }
+.kat-razlicica-ping { color:var(--tise);font-size:12px;font-variant-numeric:tabular-nums }
+@media (max-width: 700px) { .kat-razlicica { grid-template-columns:minmax(0,1fr) auto } .kat-razlicica-opis { grid-column:1 / -1;grid-row:2 } }
+/* Lastni vgrajeni viri (assets/os/vgrajeno.js): vir cez ves Medijski center, nad podrobnostmi in sloji; barve iz tokens.css. */
+.vgrajeno-sloj { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--ozadje); }
+.vgrajeno-vrstica { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--media-meni); border-bottom: 1px solid var(--tanka); }
+.vgrajeno-naslov { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--besedilo); }
+.vgrajeno-okvir { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--ozadje); }
+.vgrajeno-sloj:fullscreen .vgrajeno-vrstica { display: none; }
+.vgrajeno-vrstica .gumb:focus-visible, .vgrajeno-okvir:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.vgr-sekcija { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--tanka); }
+.vgr-sekcija h4 { margin: 0 0 4px; }
+.vgr-odgovornost { margin: 0 0 10px; color: var(--tise); }
+.vgr-obrazec { display: grid; grid-template-columns: minmax(170px, .6fr) minmax(160px, .7fr) minmax(220px, 1.4fr); gap: 10px; margin: 12px 0 6px; }
+.vgr-obrazec [hidden] { display: none; }
+.vgr-obrazec select, .vgr-obrazec input[type=text], .vgr-obrazec textarea { min-width: 0; padding: 10px 13px; border: 1px solid var(--rob); border-radius: 11px; background: var(--vnos); color: var(--besedilo); font: inherit; font-size: 14px; outline: 0; color-scheme: dark; }
+.vgr-obrazec textarea { grid-column: 1 / -1; min-height: 160px; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical; background: var(--koda-podlaga); }
+.vgr-obrazec select:focus, .vgr-obrazec input:focus, .vgr-obrazec textarea:focus { border-color: var(--zelena); }
+.vgr-namig, .vgr-obrazec .gumbi, .vgr-obrazec .kat-vir-sporocilo, .vgr-potrdi { grid-column: 1 / -1; margin: 0; }
+.vgr-potrdi { display: flex; align-items: center; gap: 8px; color: var(--medlo); }
+.vgr-potrdi input:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.vgr-obrazec .kat-vir-sporocilo { overflow-wrap: anywhere; }
+.vgr-vir.izklopljen b, .vgr-vir.izklopljen small { color: var(--tise); }
+.vgr-vir .gumb.potrdi, .vgr-vir .gumb-ikona.potrdi { width: auto; padding: 0 10px; background: var(--rdeca); color: var(--zelena-temna); }
+@media (max-width: 720px) { .vgr-obrazec { grid-template-columns: 1fr; } }
+/* Usenet ponudnik (naloga 114): barve samo iz tokens.css; fokus viden za tipkovnico. */
+.unp-obrazec { display: grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap: 10px; margin: 12px 0 6px; }
+.unp-obrazec [hidden] { display: none; }
+.unp-polje { display: grid; gap: 4px; min-width: 0; color: var(--medlo); font-size: 13px; }
+.unp-polje input { min-width: 0; padding: 10px 13px; border: 1px solid var(--rob); border-radius: 11px; background: var(--kartica-trdna); color: var(--besedilo); font: inherit; font-size: 14px; outline: 0; color-scheme: dark; }
+.unp-polje input:focus { border-color: var(--zelena); }
+.unp-polje input:focus-visible, .unp-obrazec .gumb:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.unp-siroko { grid-column: 1 / -1; margin: 0; }
+.unp-obrazec .gumbi { margin-top: 4px; }
+.unp-opozorilo { margin: 0 0 6px; color: var(--opozorilo); }
+.unp-stanje { margin: 0; color: var(--besedilo); }
+.unp-stanje.slabo { color: var(--opozorilo); }
+.unp-stanje.dobro { color: var(--ok); }
+.tmdb-obrazec { display: grid; grid-template-columns: minmax(160px, 28em); gap: 10px; margin: 12px 0 6px; }
+.tmdb-obrazec .gumbi { margin-top: 4px; }
+.tmdb-obrazec .gumb:focus-visible, .tmdb-namig .gumb:focus-visible { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.tmdb-namig { margin: 6px 0; color: var(--opozorilo); }
+.tmdb-namig[hidden] { display: none; }
+.unp-obrazec .gumb.potrdi { background: var(--rdeca); color: var(--zelena-temna); }
+@media (max-width: 720px) { .unp-obrazec { grid-template-columns: 1fr; } }
+/* Spotify v Medijskem centru (core/spotify_racun.py): trenutna skladba in upravljanje skritega Safeer DRM. */
+.kat-sp-racun h4 { margin: 6px 0 0; font-size: 16px; color: var(--medlo); }
+.kat-sp-predvajalnik { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--rob); border-radius: 14px; background: var(--kartica); }
+.kat-sp-predvajalnik img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; }
+.kat-sp-opis { display: grid; min-width: 160px; flex: 1; }
+.kat-sp-opis b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kat-sp-opis small { color: var(--medlo); }
+.kat-sp-gumbi { display: flex; gap: 6px; }
+.kat-sp-gumbi .gumb { min-width: 44px; }
+.kat-sp-cas { display: flex; align-items: center; gap: 8px; flex: 2; min-width: 220px; }
+.kat-sp-cas input { flex: 1; }
+.kat-sp-predvajalnik input[type="range"] { accent-color: var(--zelena); }
+
+/* Odprt seznam skladb (Spotify, YouTube, svoj): vrstice (stevilka, ovitek, naslov in izvajalec, dolzina, »+«) kot
+   glasba s tega racunalnika (.media-skladbe) - lastnik, 17. 10. 2026. 18. 10. 2026: na TV je bila ena ozka sredinska
+   kolona (ovitek, naslov, izvajalec in »+« drug pod drugim): .kat-kartica ima flex-direction: column, vrstica ga ni
+   preklicala. Na sirokem zaslonu vec stolpcev, vrstni red po vrsticah (1 2 3 / 4 5 6), stevilka ga pove. */
+/* Tudi v celozaslonskem nacinu (TV): html.kavc .kat-katalog ima mrezo plakatov 180 px in bi sicer zmagal. */
+.kat-katalog.kat-skladbe, html.kavc .kat-katalog.kat-skladbe { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 6px 14px; counter-reset: skladba; }
+.kat-skladbe .kat-kartica { min-height: 56px; flex-direction: row; align-items: center; gap: 12px; padding: 6px 116px 6px 44px;
+  border-radius: 12px; border-color: transparent; background: var(--media-povrsina); counter-increment: skladba; }
+.kat-skladbe .kat-kartica::before { content: counter(skladba); position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 40px; text-align: center; color: var(--medlo); font-size: 13px; font-variant-numeric: tabular-nums; }
+.kat-skladbe .kat-kartica:hover, .kat-skladbe .kat-kartica:focus-visible { transform: none; box-shadow: none;
+  background: var(--media-poudarek); border-color: var(--rob); }
+html.kavc .kat-skladbe .kat-kartica:focus { transform: scale(1.02); }
+/* Skladba, ki igra (oznaciTrenutnoSkladbo v os.js). */
+.kat-skladbe .kat-kartica[aria-current="true"] { background: var(--izbrano); border-color: var(--zelena); }
+.kat-skladbe .kat-kartica[aria-current="true"]::before { content: "▶"; color: var(--zelena); }
+.kat-skladbe .kat-kartica[aria-current="true"] b { color: var(--zelena); }
+.kat-skladbe .kat-plakat { width: 44px; height: 44px; border-radius: 6px; overflow: hidden; }
+.kat-skladbe .kat-kartica img, .kat-skladbe .kat-kartica .kat-brez-slike { width: 44px; height: 44px; aspect-ratio: auto; }
+.kat-skladbe .kat-kartica .kat-brez-slike svg { width: 20px; height: 20px; }
+.kat-skladbe .kat-kartica .kat-podatki { flex: 1; min-width: 0; padding: 0; }
+.kat-skladbe .kat-kartica b { display: block; min-height: 0; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kat-skladbe .kat-kartica .kat-meta { margin-top: 2px; text-transform: none; font-size: 12px; }
+.kat-skladbe .kat-kartica .kat-kakovost, .kat-skladbe .kat-kartica .kat-ocena { display: none; }
+.kat-skladbe .kat-kartica .kat-trajanje { position: absolute; right: 78px; top: 50%; transform: translateY(-50%);
+  color: var(--medlo); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* »+« (na seznam) desno, rahlo viden vedno; »✕« (odstrani s svojega seznama, brez potrditve) samo ob izboru vrstice,
+   da ga ob pomikanju ne zadene po nesreci. Oba polno ob izboru vrstice. */
+.kat-skladbe .kat-kartica .kat-na-seznam, .kat-skladbe .kat-kartica .kat-odstrani { left: auto; right: 10px; top: 50%; transform: translateY(-50%); }
+.kat-skladbe .kat-kartica .kat-na-seznam { opacity: .45; }
+.kat-skladbe .kat-kartica:hover .kat-na-seznam, .kat-skladbe .kat-kartica:focus-visible .kat-na-seznam,
+.kat-skladbe .kat-kartica:hover .kat-odstrani, .kat-skladbe .kat-kartica:focus-visible .kat-odstrani { opacity: 1; }
+.kat-skladbe .kat-kartica .kat-vec { right: 44px; top: 50%; transform: translateY(-50%); }
+/* Viri: zaklenjeni kanali in izbira drzav in jezikov kanalov javnega seznama IPTV (core/kanali_iptv.py) */
+.kat-vir .kat-vir-zaklenjeni { color:var(--opozorilo) }
+.kat-tv-izbira { margin:-2px 0 6px;padding:10px 14px;border:1px solid var(--rob);border-radius:12px;background:var(--kartica) }
+.kat-tv-skupina { display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px }
+.kat-tv-skupina > b { flex-basis:100%;font-size:13px }
+.kat-tv-cip { padding:4px 10px;border:1px solid var(--rob);border-radius:99px;background:transparent;color:var(--medlo);font-size:12px;cursor:pointer }
+.kat-tv-cip:hover { color:var(--besedilo);border-color:var(--rob-mocan) }
+.kat-tv-cip[aria-pressed="true"] { background:var(--izbrano);border-color:var(--zelena);color:var(--besedilo) }
+.kat-vir-javni[aria-pressed="true"] { background:var(--izbrano);border-color:var(--zelena);color:var(--besedilo) }
+.kat-tv-cip:focus-visible { outline:2px solid var(--fokus);outline-offset:2px }

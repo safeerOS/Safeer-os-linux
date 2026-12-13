@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<!-- frame-src: samo lastni vgrajeni viri uporabnika (assets/os/vgrajeno.js) in njihov peskovnik (peskovnik.html). Most
+     Safeer OS okvirjem ne odgovori (zeton v safeer_os.MOST_JS), okvirje http(s) Safeer OS pusti samo, ko je vir odprt. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src https: http: file:">
+<title>Safeer OS</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="os.css">
+<link rel="stylesheet" href="katalog.css">
+</head>
+<body>
+<div id="ozadje"></div>
+<div id="aplikacija">
+  <aside id="stranska">
+    <div class="znamka">
+      <img src="znak.svg" alt="">
+      <div><b>Safeer OS</b><span data-t="podnaslov"></span></div>
+      <button class="gumb-ikona skrci-vrstico" id="gumbVrstica" type="button" aria-controls="stranska" aria-expanded="true"><svg data-ikona="vrstica"></svg></button>
+    </div>
+    <nav id="meni">
+      <button data-razdelek="domov" class="izbran"><svg data-ikona="domov"></svg><span data-t="domov"></span></button>
+      <button data-razdelek="media"><svg data-ikona="glasba"></svg><span data-t="mediji"></span></button>
+      <button data-razdelek="naprave"><svg data-ikona="povezava"></svg><span>Safeer Link</span></button>
+      <button data-razdelek="sporocila"><svg data-ikona="sporocila"></svg><span data-t="sporocila"></span></button>
+      <button data-razdelek="programi"><svg data-ikona="programi"></svg><span data-t="programi"></span></button>
+      <button data-razdelek="datoteke"><svg data-ikona="mapa"></svg><span data-t="datoteke"></span></button>
+      <button data-razdelek="splet"><svg data-ikona="splet"></svg><span data-t="splet"></span></button>
+      <button data-razdelek="zapiski"><svg data-ikona="datoteka"></svg><span data-t="zapiski"></span></button>
+      <button data-razdelek="nastavitve"><svg data-ikona="drsniki"></svg><span data-t="nastavitve"></span></button>
+    </nav>
+    <div class="stranska-dno">
+      <div class="uporabnik">
+        <div class="zacetnica" id="zacetnica">S</div>
+        <div class="ime"><b id="imeUporabnika"></b><span id="imeRacunalnika"></span></div>
+        <button class="gumb-ikona" id="gumbNapajanje" data-naslov="napajanje"><svg data-ikona="napajanje"></svg></button>
+      </div>
+      <div class="poganja"><span data-t="poganja"></span><b><svg data-ikona="povezava"></svg>Safeer Link</b></div>
+    </div>
+  </aside>
+
+  <main id="glavno">
+    <header id="vrh">
+      <label class="iskanje" id="iskanjeLupa">
+        <svg data-ikona="isci"></svg>
+        <input id="iskanje" type="text" autocomplete="off" spellcheck="false" data-ph="isci" aria-keyshortcuts="Control+K">
+        <kbd class="bliznjica-lupe" aria-hidden="true">Ctrl+K</kbd>
+      </label>
+      <!-- Prostori (Safeer Link Spaces): zasloni povezanih naprav, en klik ali Super+Tab. -->
+      <button class="gumb-ikona prostori-gumb" id="gumbProstori" type="button" data-naslov="prostoriNamig" aria-haspopup="dialog"
+              aria-controls="slojProstori" aria-keyshortcuts="Meta+Tab"><svg data-ikona="prostori"></svg><span data-t="prostori"></span></button>
+      <div class="presledek"></div>
+      <button class="stanje" id="gumbStanje">
+        <span id="stanjePovezava"><i class="pika siva"></i><span data-t="brezNaprav"></span></span>
+        <span id="stanjeOmrezje"></span>
+        <span id="stanjeZvok"></span>
+        <span id="stanjeBaterija"></span>
+      </button>
+      <div class="ura"><b id="ura">--:--</b><span id="datum"></span></div>
+    </header>
+
+    <div id="vsebina">
+      <!-- DOMOV -->
+      <section class="razdelek viden" id="r-domov">
+        <h1 id="pozdrav"></h1>
+        <p data-t="pozdravPod"></p>
+        <div class="hitre" id="domPosodobitev" hidden>
+          <button class="stikalo" id="domPosodobitevGumb"><svg data-ikona="ponovno"></svg><div><span id="domPosodobitevNaslov"></span><small data-t="posodobitevDomPod"></small></div></button>
+        </div>
+        <div class="velike">
+          <button class="velika" id="kBrskalnik"><svg data-ikona="splet"></svg><div><b data-t="brskalnik"></b><span data-t="brskalnikPod"></span></div><svg class="puscica" data-ikona="desno"></svg></button>
+          <button class="velika" data-pojdi="media"><svg data-ikona="video"></svg><div><b data-t="mediji"></b><span data-t="medijiPod"></span></div><svg class="puscica" data-ikona="desno"></svg></button>
+          <button class="velika" data-pojdi="datoteke"><svg data-ikona="mapa"></svg><div><b data-t="datoteke"></b><span data-t="datotekePod"></span></div><svg class="puscica" data-ikona="desno"></svg></button>
+          <button class="velika" data-pojdi="naprave"><svg data-ikona="naprave"></svg><div><b data-t="naprave"></b><span id="kNapravePod" data-t="napravePodNov"></span></div><svg class="puscica" data-ikona="desno"></svg></button>
+        </div>
+        <h2><span data-t="nedavnoUporabljeno"></span><button class="dodatno" data-pojdi="programi" data-t="vsiProgrami"></button></h2>
+        <div class="vrsta-plosc" id="domaciProgrami"></div>
+        <div id="blokOkna" hidden>
+          <h2><span data-t="odprtoZdaj"></span></h2>
+          <div class="okna" id="okna"></div>
+        </div>
+        <div class="plosce">
+          <div class="plosca-dom">
+            <button class="glava-plosce" data-pojdi="naprave"><b data-t="povezaneNaprave"></b><svg data-ikona="desno"></svg></button>
+            <div class="vrstica-naprave"><svg data-ikona="naprave"></svg><div><b data-t="taRacunalnik"></b><span id="domNapravaStanje"><i class="pika siva"></i><span data-t="niPovezano"></span></span></div></div>
+            <p class="drobno" id="domNapraveOpis" data-t="napraveVControl"></p>
+            <button class="gumb" id="domControl"><svg data-ikona="qr"></svg><span id="domControlBesedilo" data-t="poveziNaprave"></span></button>
+          </div>
+          <div class="plosca-dom">
+            <div class="glava-plosce"><b data-t="hitriDostop"></b></div>
+            <div class="hitri" id="hitriDostop"></div>
+          </div>
+          <div class="plosca-dom">
+            <button class="glava-plosce" data-pojdi="nastavitve"><b data-t="sistem"></b><svg data-ikona="desno"></svg></button>
+            <div class="sistem-vrstica"><svg data-ikona="namizje"></svg><div><b id="sistemIme">Linux Mint</b><span id="sistemRacunalnik"></span></div></div>
+            <dl class="sistem-podatki" id="sistemPodatki"></dl>
+          </div>
+        </div>
+        <div id="blokNedavne" hidden>
+          <h2><span data-t="nedavneDatoteke"></span><button class="dodatno" id="gumbNedavnePocistiDomov" data-t="pocistiSeznam"></button><button class="dodatno" data-pojdi="datoteke" data-t="vseDatoteke"></button></h2>
+          <div class="vrstice" id="nedavneDomov"></div>
+        </div>
+      </section>
+
+      <!-- SPOROCILA -->
+      <section class="razdelek" id="r-sporocila">
+        <!-- Nabiralnik (prenova 16. 10. 2026, lastnik: »malo nepregledno«): seznam pogovorov | pogovor (+ pano z osebo).
+             Mape, kanal in oznake so v plosci filtra; kanali (tudi vgrajeni) v vrstici nad seznamom. -->
+        <div class="nabiralnik">
+          <div class="nabiralnik-seznam">
+            <div class="seznam-glava">
+              <h1 id="sporocilaMapaNaslov" data-t="mapaPrejeto"></h1>
+              <button class="gumb-ikona glavni" id="sporocilaNovo" type="button" data-naslov="novoSporocilo"><svg data-ikona="uredi"></svg></button>
+              <button class="gumb-ikona" id="sporocilaPisi" type="button" data-naslov="pisiNapravi"><svg data-ikona="povezava"></svg></button>
+              <button class="gumb-ikona" id="sporocilaDodaj" type="button" data-naslov="dodajKanal"><svg data-ikona="plus"></svg></button>
+            </div>
+            <div class="seznam-iskanje">
+              <label class="ciljno-iskanje sporocila-iskanje"><svg data-ikona="isci"></svg><input id="sporocilaIskanje" type="search" autocomplete="off" data-ph="spIsci"></label>
+              <button class="gumb-ikona" id="sporocilaFilterGumb" type="button" data-naslov="spFilter" aria-haspopup="true" aria-expanded="false" aria-controls="sporocilaFilterPlosca"><svg data-ikona="filter"></svg><i class="filter-pika" hidden></i></button>
+            </div>
+            <div class="filter-plosca" id="sporocilaFilterPlosca" role="group" hidden>
+              <b class="nabiralnik-naslov" data-t="spFilterPrikazi"></b>
+              <div class="mape" id="sporocilaMape">
+                <button class="izbran" data-mapa="vse" aria-pressed="true"><svg data-ikona="sporocila"></svg><span data-t="mapaPrejeto"></span><i id="stPrejeto" hidden></i></button>
+                <button data-mapa="neprebrano" aria-pressed="false"><svg data-ikona="sporocila"></svg><span data-t="mapaNeprebrano"></span><i id="stNeprebrano" hidden></i></button>
+                <button data-mapa="zvezdica" aria-pressed="false"><svg data-ikona="zvezda"></svg><span data-t="mapaZvezdica"></span></button>
+                <button data-mapa="poslano" aria-pressed="false"><svg data-ikona="poslji"></svg><span data-t="mapaPoslano"></span></button>
+                <button data-mapa="osnutki" aria-pressed="false"><svg data-ikona="uredi"></svg><span data-t="mapaOsnutki"></span><i id="stOsnutki" hidden></i></button>
+              </div>
+              <b class="nabiralnik-naslov" data-t="spFilterKanal"></b>
+              <div class="filtri" id="sporocilaFiltri">
+                <button class="izbran" data-kanal-vrsta="" aria-pressed="true" data-t="vsiKanali"></button>
+                <button data-kanal-vrsta="email" aria-pressed="false" data-t="eposta"></button>
+                <button data-kanal-vrsta="klepet" aria-pressed="false" data-t="filterKlepeti"></button>
+              </div>
+              <b class="nabiralnik-naslov" data-t="oznakeNaslov"></b>
+              <div class="mape oznake-mape" id="sporocilaOznake"></div>
+              <button class="gumb filter-pocisti" id="sporocilaPocisti" type="button" data-t="spPocistiFiltre" hidden></button>
+            </div>
+            <div class="aktivni-filtri" id="sporocilaAktivniFiltri" hidden></div>
+            <div class="kanali-vrstica">
+              <div class="kanali-seznam" id="sporocilaKanali" role="group"></div>
+              <button type="button" class="gumb-ikona poraba-gumb" id="sporocilaPoraba" data-naslov="porabaGumb"><svg data-ikona="info"></svg></button>
+            </div>
+            <div class="pogovori-seznam" id="sporocilaSeznam"><p class="prazno" data-t="niPogovorov"></p></div>
+          </div>
+          <div class="pogovor-okno brez-pogovora">
+            <div class="pogovor-naslov">
+              <button class="gumb-ikona nazaj-na-seznam" id="sporocilaNazaj" type="button" data-naslov="spNazajSeznam"><svg data-ikona="nazaj"></svg></button>
+              <span class="avatar" id="sporocilaAvatar" aria-hidden="true" hidden></span>
+              <div class="pogovor-naslov-besedilo"><b id="sporocilaNaslov" data-t="izberiPogovor"></b><small id="sporocilaPodnaslov"></small></div>
+              <button class="gumb-ikona" id="sporocilaPano" type="button" hidden aria-pressed="false"><svg data-ikona="uporabnik"></svg></button></div>
+            <div class="pogovor-telo">
+              <div class="pogovor-prazno" id="sporocilaPrazno"><svg data-ikona="sporocila"></svg><b data-t="izberiPogovor"></b><p data-t="spIzberiOpis"></p></div>
+              <div class="pogovor-vsebina" id="sporocilaVsebina"></div>
+              <aside class="pogovor-pano" id="sporocilaPanoVsebina" hidden>
+                <div class="pano-oseba"><span class="pano-avatar" id="panoAvatar"></span><b id="panoIme"></b><small id="panoPrivzeto"></small>
+                  <div class="pano-gumbi"><button type="button" class="gumb" id="panoPreimenuj" data-t="panoPreimenuj"></button><button type="button" class="gumb" id="panoZdruzi" data-t="panoZdruzi"></button></div></div>
+                <div class="pano-skupina"><b data-t="spPovezaniViri"></b><div class="povezani-viri" id="panoViri"></div></div>
+                <div class="pano-skupina"><b data-t="panoOznake"></b><div class="oznake-cipi" id="panoOznake"></div>
+                  <form class="oznaka-vnos" id="panoOznakaObrazec"><input id="panoOznakaVnos" list="seznamOznak" maxlength="40" data-ph="panoNovaOznaka"><datalist id="seznamOznak"></datalist><button type="submit" class="gumb">+</button></form></div>
+                <div class="pano-skupina"><b data-t="panoIskanje"></b>
+                  <input id="panoIskanjeVnos" type="search" autocomplete="off" data-ph="panoIskanjePh"><div class="pano-zadetki" id="panoZadetki"></div></div>
+                <div class="pano-skupina"><b data-t="panoIdentitete"></b><div id="panoIdentitete"></div></div>
+                <div class="pano-skupina" id="panoSlikeSkupina" hidden><b data-t="panoSlike"></b><p class="drobno" data-t="panoSlikeVedno"></p>
+                  <button type="button" class="gumb" id="panoSlikePreklici" data-t="panoSlikePreklici"></button></div>
+                <div class="pano-skupina"><b data-t="panoPriponke"></b><div id="panoPriponke"><p class="drobno" data-t="panoNiPriponk"></p></div></div>
+              </aside>
+            </div>
+            <div class="priloge-cipi" id="sporocilaPriloge" hidden></div>
+            <form class="sporocila-vnos" id="sporocilaVnos">
+              <div class="vnos-vrstica">
+                <button class="gumb-ikona" type="button" id="sporocilaPrilozi" data-naslov="prilozi" hidden><svg data-ikona="sponka"></svg></button>
+                <textarea id="sporocilaBesedilo" rows="2" data-ph="spNapisiOdgovor" disabled></textarea>
+                <button class="gumb glavni" type="submit" disabled><svg data-ikona="poslji"></svg><span data-t="posljiSporocilo"></span></button>
+              </div>
+              <div class="vnos-kanal" id="sporocilaVnosKanal"></div>
+            </form>
+          </div>
+          <!-- Vgrajeni kanal (spletni klepet ali namizni program): Safeer OS ga postavi nad #vgrajenKanalVsebina -->
+          <section class="vgrajen-kanal" id="vgrajenKanal" hidden>
+            <div class="vgrajen-kanal-glava">
+              <button type="button" class="gumb-ikona nazaj-na-seznam" id="vgrajenKanalSeznam" data-naslov="spNazajSeznam"><svg data-ikona="nazaj"></svg></button>
+              <span class="kanal-znak" id="vgrajenKanalZnak"></span><b id="vgrajenKanalIme"></b>
+              <!-- Kanal se ni v uporabi (prijava ni koncana): jasen izhod nazaj, tudi Esc in Nazaj na daljincu -->
+              <button type="button" class="gumb kanal-preklici" id="vgrajenKanalPreklici" data-t="kanalPrekliciDodajanje" data-naslov="kanalPrekliciNamig" hidden></button>
+              <span class="presledek"></span>
+              <button type="button" class="gumb-ikona" id="vgrajenKanalNazaj" data-naslov="kanalNazaj"><svg data-ikona="nazaj"></svg></button>
+              <button type="button" class="gumb-ikona" id="vgrajenKanalOsvezi" data-naslov="kanalOsvezi"><svg data-ikona="ponovno"></svg></button>
+              <button type="button" class="gumb-ikona" id="vgrajenKanalDomov" data-naslov="kanalDomov"><svg data-ikona="domov"></svg></button>
+              <button type="button" class="gumb-ikona" id="vgrajenKanalSplet" data-naslov="kanalVSpletu"><svg data-ikona="splet"></svg></button>
+              <button type="button" class="gumb-ikona" id="vgrajenKanalInfo" data-naslov="porabaGumb"><svg data-ikona="info"></svg></button>
+              <button type="button" class="gumb-ikona" id="vgrajenKanalUredi" data-naslov="kanalUredi"><svg data-ikona="uredi"></svg></button>
+              <button type="button" class="gumb-ikona" id="vgrajenKanalOdstrani" data-naslov="odstraniKanal"><svg data-ikona="smeti"></svg></button>
+            </div>
+            <div class="vgrajen-kanal-vsebina" id="vgrajenKanalVsebina"><p class="drobno" id="vgrajenKanalSporocilo" hidden></p></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- SAFEER MEDIA -->
+      <section class="razdelek" id="r-media">
+        <div class="media-glava">
+          <div><span class="media-kicker">SAFEER OS / MEDIA</span><h1 data-t="mediji"></h1><p data-t="medijiOpis"></p></div>
+          <!-- Lastnik, 14. 10. 2026: en glavni gumb »Dodaj« z menijem vseh nacinov dodajanja; ob njem le dve kompaktni
+               dejanji (nadaljevanje z druge naprave, nacin za kavc). Prej je bilo v glavi osem enakovrednih gumbov. -->
+          <div class="media-glava-dejanja">
+            <button class="gumb" id="medijiDisk" type="button" hidden><svg data-ikona="disk"></svg><span id="medijiDiskIme" data-t="predvajajDisk"></span></button>
+            <button class="media-ikona-gumb" id="medijiPredaja" type="button" data-naslov="mediaPredaja"><svg data-ikona="naprave"></svg></button>
+            <button class="media-ikona-gumb" id="medijiKavc" type="button" aria-pressed="false"><svg data-ikona="celZaslon"></svg></button>
+            <div class="media-dodaj">
+              <button class="gumb glavni" id="medijiDodajMeniGumb" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="medijiDodajMeni"><svg data-ikona="plus"></svg><span data-t="mediaDodaj"></span></button>
+              <div class="media-dodaj-meni" id="medijiDodajMeni" role="menu" hidden>
+                <button role="menuitem" type="button" id="medijiMapa" tabindex="-1"><svg data-ikona="mapa"></svg><span><b data-t="dodajMapoMedijev"></b><small data-t="mediaDodajMapaOpis"></small></span></button>
+                <button role="menuitem" type="button" id="medijiLokalno" tabindex="-1"><svg data-ikona="datoteka"></svg><span><b data-t="dodajLokalno"></b><small data-t="mediaDodajLokalnoOpis"></small></span></button>
+                <button role="menuitem" type="button" id="medijiTok" tabindex="-1"><svg data-ikona="radio"></svg><span><b data-t="dodajTok"></b><small data-t="mediaDodajTokOpis"></small></span></button>
+                <button role="menuitem" type="button" id="medijiDodaj" tabindex="-1"><svg data-ikona="splet"></svg><span><b data-t="dodajMedijskiVir"></b><small data-t="mediaDodajSpletOpis"></small></span></button>
+                <button role="menuitem" type="button" id="medijiMagnet" tabindex="-1"><svg data-ikona="povezava"></svg><span><b data-t="magnet"></b><small data-t="mediaDodajMagnetOpis"></small></span></button>
+                <button role="menuitem" type="button" id="medijiDodatki" tabindex="-1"><svg data-ikona="program"></svg><span><b data-t="katDodatki"></b><small data-t="mediaDodajDodatkiOpis"></small></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Namizna postavitev (lastnik, 14. 10. 2026, skica Safeer Playerja): levo navpicna navigacija (Domov, vrste vsebin,
+             pod »Viri« uporabnikovi pravi viri), desno vsebina z iskanjem na vrhu. Ozek prostor (Medijski center ozji od 980 px,
+             v Safeer Playerju okno pod ~1100 px): navigacija se skrije, ostanejo vodoravni zavihki (#mediaKategorije). Odloca
+             sirina Medijskega centra (@container), ne okna - enako v glavnem oknu s stransko vrstico in v Safeer Playerju. -->
+        <div class="media-telo">
+          <nav class="media-nav" id="mediaNav">
+            <div class="media-nav-glava">
+              <button class="gumb-ikona media-nav-skrci" id="mediaNavSkrci" type="button" aria-controls="mediaNav" aria-expanded="true"><svg data-ikona="vrstica"></svg></button>
+            </div>
+            <!-- Drsi samo seznam, ne glava: drsnik je prej lezal cez gumb Skrci in klik ga ni dosegel (lastnik, 15. 10. 2026). -->
+            <div class="media-nav-drsno">
+            <div class="media-nav-kategorije" id="mediaNavKategorije" role="tablist" aria-orientation="vertical"></div>
+            <!-- Skrij, kar uporabnik ne potrebuje (lastnik, 14. 10. 2026): plosca s potrditvenimi polji za zavihke in vire. -->
+            <button class="media-nav-prilagodi" id="mediaNavPrilagodi" type="button" aria-haspopup="dialog" aria-controls="slojPrilagodi"><svg data-ikona="drsniki"></svg><span data-t="mediaPrilagodiMeni"></span></button>
+            </div>
+          </nav>
+          <div class="media-vsebina">
+        <div class="media-orodna">
+          <div class="media-kategorije" id="mediaKategorije" role="tablist"></div>
+          <label class="razdelek-iskanje media-iskalnik"><svg data-ikona="isci"></svg><input id="mediaIskanje" type="search" autocomplete="off" data-ph="isciMedije"></label>
+        </div>
+        <div class="media-postavitev">
+          <div class="media-glavni">
+            <!-- Domov: junak z eno pravo vsebino (prva iz »Nadaljuj«, sicer nazadnje dodana) - samo resnicni podatki vnosa. -->
+            <section class="media-junak media-domov-del" id="mediaJunak" aria-labelledby="mediaJunakNaslov" hidden></section>
+            <!-- Samodejni seznami (core/samodejni_seznami.py): na Domov in na vrhu Glasbe, samo seznami z dovolj skladbami. -->
+            <section class="media-samodejni media-domov-del" id="mediaSamodejni" aria-labelledby="mediaSamodejniNaslov" hidden></section>
+            <!-- Osebne police (lastnik, 14. 10. 2026): Nadaljuj, Nazadnje dodano, Najvec predvajano, Priljubljene - samo
+                 tiste z vsebino in samo na zavihkih, kjer imajo smisel (core/os_police.py). Na Domov se vsa vrsta z
+                 »Vse →« odpre v svojem zavihku. -->
+            <div class="media-police media-domov-del" id="mediaPolice" hidden></div>
+            <!-- Police odkrivanja (lastnik, 17. 10. 2026): pod osebnimi policami vsebina iz virov, ki jih Medijski center ze ima
+                 (core/os_police.sestavi_odkrivanje) - ista vsebina enkrat, nikoli zasebni dodatki, prazne izpadejo. -->
+            <div class="media-police media-odkrivanje media-domov-del" id="mediaOdkrivanje" hidden></div>
+            <section class="media-polica media-domov-del vgr-polica" id="mediaVgrajenePloscice" aria-labelledby="mediaVgrajenePlosciceNaslov" hidden></section>
+            <div class="media-naslov-vrstice"><div><span class="media-kicker" data-t="mediaLokalno"></span><h2 id="mediaNaslovZbirke" data-t="mediaTvojaZbirka"></h2></div><div class="media-knjiznica-dejanja"><span class="media-stevec" id="mediaStevec"></span><button class="media-osvezi" id="mediaNapraveGumb" type="button" data-naslov="mediaNaprave" aria-label="Devices"><svg data-ikona="naprave"></svg></button><button class="media-osvezi" id="mediaMapeGumb" type="button" data-naslov="mediaMape" aria-label="Folders"><svg data-ikona="mapa"></svg></button><button class="media-osvezi" id="mediaOsvezi" type="button" data-naslov="mediaOsvezi" aria-label="Refresh library" disabled><svg data-ikona="ponovno"></svg></button></div></div>
+            <div class="media-knjiznica" id="mediaMreza"></div>
+            <div class="media-prazno media-domov-del" id="mediaPrazno" hidden>
+              <div class="media-prazno-ikona" id="mediaPraznoZnak"><svg data-ikona="glasba"></svg></div>
+              <b id="mediaPraznoNaslov" data-t="mediaPraznoNaslov"></b><span id="mediaPraznoOpis" data-t="mediaPraznoOpis"></span>
+              <span class="media-prazno-uskladitev" id="mediaPraznoUskladitev" role="status" hidden></span>
+              <button class="gumb glavni" id="medijiDodajPrazno" type="button"><svg data-ikona="mapa"></svg><span data-t="dodajMapoMedijev"></span></button>
+            </div>
+            <button class="gumb media-vec" id="mediaVec" data-t="mediaNaloziVec" hidden></button>
+            <!-- KATALOG: filmi, serije, glasba, radio, TV v živo, seznami predvajanja in dodatki (isto jedro kot Windows). -->
+            <div class="kat" id="katalog" hidden>
+              <!-- Glava kataloga: naslov s stevilom vsebin, nato vse izbire na enem mestu - razvrstitev, jezik vsebine (edino
+                   mesto za jezik) in viri. Dodajanje dodatkov in virov je v meniju »Dodaj« v glavi (lastnik, 14. 10. 2026). -->
+              <div class="media-naslov-vrstice kat-glava">
+                <div class="kat-naslov"><h2 id="katNaslov"></h2><span class="kat-povzetek" id="mediaPovzetek" aria-live="polite"></span></div>
+                <div class="kat-orodja">
+                  <label class="kat-razvrsti"><span data-t="katRazvrsti"></span><select id="mediaRazvrsti"></select></label>
+                  <label class="kat-jezik" id="mediaJezikPolje" hidden><select id="mediaJezik"></select></label>
+                  <label class="kat-jezik" id="mediaDebridPolje" hidden><select id="mediaDebrid"></select></label>
+                  <label class="kat-jezik" id="mediaDrzavaPolje" hidden><select id="mediaDrzava"></select></label>
+                  <div class="kat-filter-viri">
+                    <button class="gumb" id="mediaViriFilterGumb" type="button" aria-expanded="false" aria-controls="mediaViriFilter"></button>
+                    <div class="kat-viri-filter" id="mediaViriFilter" hidden>
+                      <div class="kat-viri-filter-seznam" id="mediaViriFilterSeznam"></div>
+                      <div class="kat-viri-filter-noga"><small data-t="katViriZacasno"></small><button class="gumb" id="mediaViriFilterPonastavi" type="button" data-t="katVklopiVse"></button></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="drobno tmdb-namig" id="mediaTmdbNamig" role="status" hidden><span data-t="tmdbNamig"></span> <button type="button" class="gumb" id="mediaTmdbNamigGumb" data-t="tmdbNamigGumb"></button></p>
+              <div class="kat-zanri" id="mediaZanri" role="group" hidden></div>
+              <div class="kat-seznami" id="mediaSeznami" hidden></div>
+              <!-- Glasba s tega racunalnika je del kataloga Glasba (lastnik, 11. 10. 2026), ne svoj razdelek nad njim. -->
+              <div class="kat-lokalna-glasba" id="katLokalnaGlasba" hidden></div>
+              <div class="kat-knjiznica" id="mediaKnjiznica" hidden></div>
+              <div class="kat-katalog" id="katMreza"></div>
+              <!-- Ob koncu mreze se sama nalozi naslednja stran (kot v predvajalnikih Plex in Spotify), brez gumbov za strani. -->
+              <div class="kat-nalaganje" id="katNalaganje" hidden><span class="kat-vrtavka" aria-hidden="true"></span><span id="katNalaganjeBesedilo"></span><button class="gumb" id="katNalaganjeZnova" type="button" data-t="katPoskusiZnova" hidden></button><button class="gumb" id="katNalaganjeVec" type="button" data-t="katNaloziVec" hidden></button></div>
+              <div class="kat-prazno" id="katPrazno" hidden><p class="drobno" id="katPraznoBesedilo"></p><p class="drobno kat-prazno-uskladitev" id="katPraznoUskladitev" role="status" hidden></p><button class="gumb" id="katPraznoDejanje" type="button" hidden></button></div>
+            </div>
+            <div class="media-naslov-vrstice media-tokovi-glava" id="mediaTokoviGlava" hidden><div><span class="media-kicker" data-t="mediaShranjeniTokovi"></span><h2 data-t="mediaTvojePostaje"></h2></div></div>
+            <div class="media-viri" id="mediaTokovi" hidden></div>
+            <div class="media-naslov-vrstice media-vire-glava"><div><span class="media-kicker" data-t="mediaPovezaniViri"></span><h2 data-t="mediaTvojiViri"></h2></div></div>
+            <div class="media-viri" id="mediaViri"></div>
+            <div class="media-naslov-vrstice media-odkrij-glava"><div><span class="media-kicker" data-t="mediaSvet"></span><h2 data-t="mediaOdkrij"></h2></div></div>
+            <div class="media-odkrij" id="mediaOdkrij"></div>
+          </div>
+        </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ZAPISKI: lokalni zapiski z @-omembami datotek, programov in drugih zapiskov. -->
+      <section class="razdelek" id="r-zapiski">
+        <h1 data-t="zapiski"></h1>
+        <p data-t="zapiskiOpis"></p>
+        <div class="zapiski-postavitev">
+          <div class="zapiski-seznam">
+            <button class="gumb" id="zapisekNov" data-t="zapisekNov"></button>
+            <label class="media-iskanje"><svg data-ikona="isci"></svg><input id="zapiskiIskanje" type="search" data-ph="zapiskiIsci"></label>
+            <div id="zapiskiVrstice"></div>
+          </div>
+          <div class="zapisek-urejevalnik" id="zapisekUrejevalnik" hidden>
+            <div class="zapisek-glava">
+              <input id="zapisekNaslov" type="text" maxlength="160" data-ph="zapisekNaslov">
+              <button class="gumb" id="zapisekPogled" type="button" data-t="zapisekPogled"></button>
+              <button class="gumb" id="zapisekPripni" type="button" data-t="zapisekPripni"></button>
+              <button class="gumb" id="zapisekIzbrisi" type="button" data-t="zapisekIzbrisi"></button>
+            </div>
+            <textarea id="zapisekBesedilo" spellcheck="true" data-ph="zapisekPisi"></textarea>
+            <div class="zapisek-prikaz" id="zapisekPrikaz" hidden></div>
+            <div class="zapisek-omembe-okno" id="zapisekOmembeOkno" hidden></div>
+            <div class="zapisek-noga">
+              <div><h3 data-t="zapisekViri"></h3><div class="zapisek-cipi" id="zapisekViri"></div></div>
+              <div><h3 data-t="zapisekPovratne"></h3><div class="zapisek-cipi" id="zapisekPovratne"></div></div>
+              <span class="namig" id="zapisekStanje"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROGRAMI -->
+      <section class="razdelek" id="r-programi">
+        <h1 data-t="programi"></h1>
+        <p id="programiPod"></p>
+        <label class="razdelek-iskanje"><svg data-ikona="isci"></svg><input id="programiIskanje" type="search" autocomplete="off" data-ph="isciPrograme"></label>
+        <div class="filtri naprave-filtri" id="filtriNaprav" hidden></div>
+        <div class="filtri" id="filtri"></div>
+        <div class="mreza" id="vsiProgrami"></div>
+      </section>
+
+      <!-- DATOTEKE -->
+      <section class="razdelek" id="r-datoteke">
+        <h1 data-t="datoteke"></h1>
+        <p data-t="datotekeOpis"></p>
+        <label class="razdelek-iskanje"><svg data-ikona="isci"></svg><input id="datotekeIskanje" type="search" autocomplete="off" data-ph="isciDatoteke"></label>
+        <div class="datoteke-postavitev">
+          <div class="mape-seznam" id="mapeSeznam"></div>
+          <div>
+            <div class="drobtine" id="drobtine"></div>
+            <div class="vrstice" id="vsebinaMape"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NAPRAVE -->
+      <section class="razdelek" id="r-naprave">
+        <h1>Safeer Link</h1>
+        <p data-t="napraveOpis"></p>
+        <label class="razdelek-iskanje"><svg data-ikona="isci"></svg><input id="napraveIskanje" type="search" autocomplete="off" data-ph="isciNaprave"></label>
+        <div class="panel">
+          <h3><i class="pika siva" id="napravePika"></i><span id="napraveNaslov"></span></h3>
+          <p id="napraveBesedilo"></p>
+          <p class="namig" id="napraveNamig" hidden></p>
+          <div class="gumbi-naprav">
+            <button class="gumb glavni" id="gumbControl"><svg data-ikona="qr"></svg><span id="gumbControlBesedilo"></span></button>
+            <button class="gumb" id="gumbOdjava" hidden><svg data-ikona="odjava"></svg><span id="gumbOdjavaBesedilo"></span></button>
+          </div>
+        </div>
+        <div class="hitre zaupanje" id="blokZaupanje" hidden>
+          <button class="stikalo" id="stikaloZaupaj" role="switch" aria-checked="false"><svg data-ikona="scit"></svg><div><span data-t="zaupajRacunalniku"></span><small id="zaupajPod"></small></div><i></i></button>
+          <button class="stikalo" id="stikaloPredaja" role="switch" aria-checked="true"><svg data-ikona="naprave"></svg><div><span data-t="predajaStikalo"></span><small data-t="predajaStikaloPod"></small></div><i></i></button>
+        </div>
+        <div class="panel" id="blokSeznamNaprav" hidden>
+          <h3><span data-t="seznamNaprav"></span></h3>
+          <ul class="seznam-naprav" id="seznamNaprav"></ul>
+          <p class="namig" id="seznamNapravNamig"></p>
+        </div>
+        <div class="zmoznosti">
+          <div class="zmoznost"><svg data-ikona="poslji"></svg><span data-t="zmoznost1"></span></div>
+          <div class="zmoznost"><svg data-ikona="zaslon"></svg><span data-t="zmoznost2"></span></div>
+          <div class="zmoznost"><svg data-ikona="daljinec"></svg><span data-t="zmoznost3"></span></div>
+          <div class="zmoznost"><svg data-ikona="programi"></svg><span data-t="zmoznost4"></span></div>
+        </div>
+      </section>
+
+      <!-- OMREZJE (iz Nastavitev in iz vrstice stanja) -->
+      <section class="razdelek" id="r-omrezje">
+        <button class="gumb nazaj" id="gumbOmrezjeNazaj"><svg data-ikona="nazaj"></svg><span data-t="nastavitve"></span></button>
+        <h1 data-t="o_omrezje"></h1>
+        <p data-t="omrezjeOpis"></p>
+        <h2 data-t="trenutnaPovezava"></h2>
+        <div class="vrstice" id="omrezjeTrenutno"></div>
+        <div class="hitre omrezje-stikala">
+          <button class="stikalo" id="stikaloWifiOmrezje" role="switch" aria-checked="false"><svg data-ikona="wifi"></svg><div><span>Wi-Fi</span><small id="omrezjeStanje"></small></div><i></i></button>
+        </div>
+        <div id="blokWifi" hidden>
+          <h2><span data-t="wifiOmrezja"></span><button class="dodatno" id="gumbOmrezjeOsvezi" data-t="osvezi"></button></h2>
+          <div class="vrstice" id="omrezjaSeznam"></div>
+        </div>
+        <div id="blokShranjene" hidden>
+          <h2 data-t="shranjenePovezave"></h2>
+          <div class="vrstice" id="omrezjaShranjena"></div>
+        </div>
+        <div id="blokInternet" hidden>
+          <h2 data-t="intNaslov"></h2>
+          <p class="drobno" data-t="intOpis"></p>
+          <div class="filtri" id="internetNacin"></div>
+          <p class="namig" id="internetNamig" hidden></p>
+          <div class="vrstice" id="internetVrstice"></div>
+          <div class="hitre" id="internetStikala"></div>
+          <div class="gumbi-naprav"><button class="gumb" id="gumbInternetPreizkus" hidden><svg data-ikona="telefon"></svg><span data-t="intPreizkusi"></span></button></div>
+          <p class="namig" id="internetIzid" hidden></p>
+        </div>
+        <button class="stikalo napredno" id="gumbOmrezjeNapredno" hidden><svg data-ikona="drsniki"></svg><div><span data-t="napredno"></span><small data-t="naprednoPod"></small></div></button>
+      </section>
+
+      <!-- ZVOK (iz Nastavitev, iz vrstice stanja in z desnim klikom na zvocnik v vrstici) -->
+      <section class="razdelek" id="r-zvok">
+        <button class="gumb nazaj" id="gumbZvokNazaj"><svg data-ikona="nazaj"></svg><span data-t="nastavitve"></span></button>
+        <h1 data-t="m_sound"></h1>
+        <p data-t="zvokOpis"></p>
+        <h2 data-t="zvokIzhod"></h2>
+        <div class="vrstice zvok-izbira" id="zvokIzhodi"></div>
+        <div class="zvok-glasnost" id="zvokGlasnostIzhoda"></div>
+        <div id="blokZvokLink">
+          <h2><span data-t="zvokNaNapravi"></span></h2>
+          <p class="drobno" data-t="zvokNaNapraviOpis"></p>
+          <div class="vrstice zvok-izbira" id="zvokLink"></div>
+          <div class="zvok-jbl" id="zvokJbl"></div>
+        </div>
+        <div id="blokZvokProgrami" hidden>
+          <h2 data-t="zvokProgrami"></h2>
+          <div class="vrstice" id="zvokProgrami"></div>
+        </div>
+        <div id="blokZvokVhod" hidden>
+          <h2 data-t="zvokVhod"></h2>
+          <div class="vrstice zvok-izbira" id="zvokVhodi"></div>
+          <div class="zvok-glasnost" id="zvokGlasnostVhoda"></div>
+        </div>
+        <button class="stikalo napredno" id="gumbZvokNapredno" hidden><svg data-ikona="drsniki"></svg><div><span data-t="napredno"></span><small data-t="zvokNaprednoPod"></small></div></button>
+      </section>
+
+      <!-- SPLET: naslov ali iskanje se vedno odpre skozi Safeerjev vgrajeni pogled. -->
+      <section class="razdelek" id="r-splet">
+        <div class="splet-zacetek">
+          <div class="splet-oznaka"><i class="pika"></i> SAFEER BROWSER</div>
+          <h1 data-t="spletNaslov"></h1>
+          <p data-t="spletOpis"></p>
+          <form class="splet-iskalnik" id="spletIskalnik">
+            <svg data-ikona="isci"></svg>
+            <input id="spletVnos" type="text" autocomplete="off" spellcheck="false" data-ph="spletVnos">
+            <button class="gumb glavni" type="submit" data-t="spletIsci"></button>
+          </form>
+          <div class="splet-hitro-glava"><h2 data-t="spletneAplikacije"></h2><span data-t="spletOdpre"></span></div>
+          <div class="splet-hitro" id="spletneAplikacije"></div>
+          <div class="splet-zasebnost"><svg data-ikona="scit"></svg><span><b data-t="spletZascita"></b><small data-t="spletZascitaOpis"></small></span></div>
+        </div>
+      </section>
+
+      <!-- SAFEER SCIT (svoje okno: index.html?razdelek=scit; isti blok #blokScit kot v Nastavitvah - premakne se sem) -->
+      <section class="razdelek" id="r-scit">
+        <h1 data-t="scitAplikacija"></h1>
+        <p data-t="scitAplikacijaOpis"></p>
+        <div id="scitMesto"></div>
+        <h2 data-t="scitStatistika"></h2>
+        <dl class="scit-statistika" id="scitStatistika"></dl>
+      </section>
+
+      <!-- NASTAVITVE -->
+      <section class="razdelek" id="r-nastavitve">
+        <h1 data-t="nastavitve"></h1>
+        <p data-t="nastavitveOpis"></p>
+        <!-- Iskanje po Nastavitvah (lastnik, 19. 10. 2026): vsaka nastavitev Safeer OS in sistema po imenu (os.js filtrirajNastavitve). -->
+        <label class="razdelek-iskanje nastavitve-iskanje"><svg data-ikona="isci"></svg>
+          <input id="nastavitveIskanje" type="search" autocomplete="off" spellcheck="false" data-ph="nastavitveIsci" aria-controls="r-nastavitve" aria-describedby="nastavitveNiZadetkov"></label>
+        <p class="prazno" id="nastavitveNiZadetkov" role="status" aria-live="polite" hidden></p>
+        <h2 data-t="hitreNastavitve"></h2>
+        <div class="hitre" id="hitreNastavitve"></div>
+        <h2 data-t="scit"></h2>
+        <div id="scitMestoNastavitve" data-iskanje-blok><div class="hitre" id="blokScit"></div></div>
+        <div class="hitre"><button class="stikalo" id="gumbOdpriScit"><svg data-ikona="scit"></svg><div><span data-t="scitOdpri"></span><small data-t="scitOdpriPod"></small></div></button></div>
+        <h2>Safeer OS</h2>
+        <div class="hitre">
+          <button class="stikalo" id="stikaloCelozaslonsko" role="switch" aria-checked="true"><svg data-ikona="celozaslonsko"></svg><div><span data-t="celozaslonsko"></span><small data-t="celozaslonskoPod"></small></div><i></i></button>
+          <button class="stikalo" id="gumbNamizje"><svg data-ikona="namizje"></svg><div><span data-t="pokaziNamizje"></span><small data-t="pokaziNamizjePod"></small></div></button>
+          <button class="stikalo" id="stikaloSamozagon" role="switch" aria-checked="false"><svg data-ikona="ponovno"></svg><div><span data-t="samozagon"></span><small data-t="samozagonPod"></small></div><i></i></button>
+          <button class="stikalo" id="stikaloOdVklopa" role="switch" aria-checked="false" hidden><svg data-ikona="namizje"></svg><div><span data-t="odVklopa"></span><small data-t="odVklopaPod"></small></div><i></i></button>
+          <!-- Glavni zaslon pripada racunalniku (lastnik, 24. 11. 2026): namizje, pult in dock na vgrajenem zaslonu, drug
+               zaslon samo med prenosom slike prek Linka (core/zaslon_namizja.py, safeer_os._namizje_zaslon). -->
+          <div class="stikalo agent-trajanje" id="blokNamizjeZaslon" hidden><svg data-ikona="zaslon"></svg><div><label for="namizjeZaslon" data-t="namizjeZaslon"></label><small data-t="namizjeZaslonPod"></small></div><select id="namizjeZaslon"><option value="samodejno" data-t="namizjeZaslonSamodejno"></option><option value="glavni" data-t="namizjeZaslonGlavni"></option></select></div>
+          <button class="stikalo" id="gumbVodnik"><svg data-ikona="ponovno"></svg><div><span data-t="vdGumb"></span><small data-t="vdGumbPod"></small></div></button>
+          <button class="stikalo" id="gumbNazajVMint"><svg data-ikona="odjava"></svg><div><span data-t="nazajVMint"></span><small data-t="nazajVMintPod"></small></div></button>
+        </div>
+        <h2 data-t="posodobitve"></h2>
+        <div class="hitre" id="blokPosodobitve">
+          <button class="stikalo" id="gumbPosodobi"><svg data-ikona="ponovno"></svg><div><span id="posodobitveNaslov"></span><small id="posodobitvePod"></small></div></button>
+          <button class="stikalo" id="gumbFlatpak" hidden><svg data-ikona="splet"></svg><div><span data-t="flatpakNaslov"></span><small data-t="flatpakPod"></small></div></button>
+          <!-- Beta kanal (privzeto izklopljen): zgodnejse razlicice s podpisanega beta seznama; nicesar ne namesti samo. -->
+          <button class="stikalo" id="stikaloBeta" role="switch" aria-checked="false"><svg data-ikona="zvezda"></svg><div><span data-t="betaKanal"></span><small id="betaKanalPod" data-t="betaKanalPod"></small></div><i></i></button>
+        </div>
+        <!-- Safeer Agent (lastnik, 19. 10. 2026): naslov lokalnega jezikovnega modela, stanje, izklop in trajanje seje -
+             prej samo rocno v ~/.config/safeer-agent/naslov (core/agent/nastavitve.py). -->
+        <h2 data-t="agentNaslov" id="naslovAgent" hidden></h2>
+        <div class="agent-blok" id="blokAgent" data-iskanje-blok hidden>
+          <p class="drobno" data-t="agentOpis"></p>
+          <div class="hitre">
+            <button class="stikalo" id="stikaloAgent" type="button" role="switch" aria-checked="false" aria-describedby="agentStanje"><svg data-ikona="iskra"></svg><div><span data-t="agentVklop"></span><small id="agentStanje" role="status" aria-live="polite"></small></div><i></i></button>
+            <div class="stikalo agent-trajanje"><svg data-ikona="ura"></svg><div><label for="agentTrajanje" data-t="agentTrajanje"></label><small data-t="agentTrajanjePod"></small></div><select id="agentTrajanje"></select></div>
+          </div>
+          <form class="agent-obrazec" id="agentObrazec" novalidate>
+            <label for="agentNaslovVnos" data-t="agentNaslovModela"></label>
+            <div class="agent-vrstica">
+              <input id="agentNaslovVnos" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="200" data-ph="agentNaslovPrimer" aria-describedby="agentNaslovNamig agentNapaka">
+              <button type="submit" class="gumb glavni" id="agentShrani" data-t="agentShrani"></button>
+              <button type="button" class="gumb" id="agentPreveri" data-t="agentPreveri"></button>
+            </div>
+            <p class="drobno" id="agentNaslovNamig" data-t="agentNaslovNamig"></p>
+            <p class="agent-napaka" id="agentNapaka" role="alert" hidden></p>
+          </form>
+        </div>
+        <!-- Nastavitve delov Safeerja (Control, Splet, namizje) na enem mestu; skupino pokazemo samo, ce del tece. -->
+        <div id="nastavitveDelov"></div>
+        <div id="skupineNastavitev"></div>
+        <!-- Bliznjice na tipkovnici (os.js narisiBliznjice): samo tiste, ki v Safeer OS res delujejo. -->
+        <!-- O tem racunalniku (lastnik, 25. 10. 2026): strojna in programska oprema ter diski (os.js narisiORacunalniku). -->
+        <h2 data-t="oRacunalniku"></h2>
+        <dl class="bliznjice o-racunalniku" id="oRacunalniku" data-iskanje-blok></dl>
+        <h2 data-t="bliznjiceNaslov"></h2>
+        <dl class="bliznjice" id="bliznjice"></dl>
+        <p class="o-sistemu" id="oSistemu"></p>
+      </section>
+    </div>
+
+    <!-- Spodnja vrstica »Predvaja se« (kot v glasbenih aplikacijah): vidna samo, ko se kaj predvaja (premor steje,
+         ustavljeno ne) - domaci predvajalnik ali skladba iz kataloga. Je pod drsnim delom (#vsebina), zato vsebine nikoli
+         ne prekrije. Nadomesti desni stolpec in trak kataloga (lastnik, 14. 10. 2026); cakalna vrsta je v plosci nad njo. -->
+    <div id="mediaPlayerBar" class="media-player-bar" role="region" aria-labelledby="mediaBarNaslov" hidden>
+      <button class="media-player-art" id="mediaBarOdpri" type="button" data-naslov="mediaOdpriVideo"><span id="mediaBarZnak" aria-hidden="true"></span></button>
+      <div class="media-player-meta"><b id="mediaBarNaslov"></b><span id="mediaBarVrsta"></span></div>
+      <div class="media-player-sredina">
+        <div class="media-player-komande">
+          <button class="gumb-ikona" id="mediaPremesaj" type="button" data-naslov="mediaPremesaj" aria-pressed="false" hidden><svg data-ikona="premesaj"></svg></button>
+          <button class="gumb-ikona" id="mediaPrejsnja" type="button" data-naslov="mediaPrejsnja"><svg data-ikona="prejsnja"></svg></button>
+          <button class="media-player-premor" id="mediaKatPremor" type="button" data-naslov="katPremor"><svg data-ikona="premor"></svg></button>
+          <button class="gumb-ikona" id="mediaNaslednja" type="button" data-naslov="mediaNaslednja"><svg data-ikona="naslednja"></svg></button>
+          <button class="gumb-ikona" id="mediaPonovi" type="button" data-naslov="mediaPonovi" aria-pressed="false" hidden><svg data-ikona="ponovi"></svg></button>
+        </div>
+        <div class="media-player-polozaj" id="mediaBarPolozaj" hidden>
+          <span id="mediaBarCas" class="media-player-cas">0:00</span>
+          <input id="mediaBarNapredek" type="range" min="0" max="1000" value="0" data-naslov="mediaPolozaj">
+          <span id="mediaBarTrajanje" class="media-player-cas">0:00</span>
+        </div>
+      </div>
+      <div class="media-player-desno">
+        <button class="gumb-ikona" id="mediaBarIzhod" type="button" data-naslov="predvajajNa" aria-haspopup="dialog" aria-expanded="false" aria-controls="mediaIzhodPlosca"><svg data-ikona="oddajaj"></svg></button>
+        <button class="gumb-ikona" id="mediaBarVrstaGumb" type="button" data-naslov="mediaCakalna" aria-expanded="false" aria-controls="mediaVrstaPlosca" hidden><svg data-ikona="seznam"></svg></button>
+        <div class="media-player-glasnost" id="mediaBarGlasnost" hidden>
+          <button class="gumb-ikona" id="mediaBarUtisaj" type="button" data-naslov="utisaj" aria-pressed="false"><svg data-ikona="zvok"></svg></button>
+          <input id="mediaBarGlasnostDrsnik" type="range" min="0" max="100" step="1" value="0" data-naslov="glasnost">
+        </div>
+        <button class="gumb-ikona" id="mediaZapri" type="button" data-naslov="katUstavi"><svg data-ikona="x"></svg></button>
+      </div>
+      <!-- »Predvajaj na …« (lastnik, 14. 10. 2026): ta racunalnik, naprave v Safeer Linku in zvocniki v omrezju (izhod.js). -->
+      <div class="media-vrsta-plosca media-izhod-plosca" id="mediaIzhodPlosca" role="dialog" aria-labelledby="mediaIzhodNaslov" hidden>
+        <div class="media-cakalna-glava"><h3 id="mediaIzhodNaslov" data-t="predvajajNaNaslov"></h3>
+          <button class="gumb-ikona" id="mediaIzhodIsci" type="button" data-naslov="zvokIsci"><svg data-ikona="ponovno"></svg></button></div>
+        <div id="mediaIzhodi" class="media-izhodi" role="group" aria-labelledby="mediaIzhodNaslov"></div>
+        <p id="mediaIzhodStanje" class="media-izhod-stanje" role="status" aria-live="polite"></p>
+      </div>
+      <div class="media-vrsta-plosca" id="mediaVrstaPlosca" role="dialog" aria-labelledby="mediaVrstaNaslov" hidden>
+        <div class="media-cakalna-glava"><h3 id="mediaVrstaNaslov" data-t="mediaCakalna"></h3>
+          <!-- Nakljucni vrstni red (lastnik, 18. 10. 2026): jasna oznaka, da plosca kaze premesan red, ki bo res igral. -->
+          <span class="media-vrsta-nacin" id="mediaVrstaNacin" hidden><svg data-ikona="premesaj"></svg><span data-t="vrstaNakljucno"></span></span>
+          <span id="mediaCakalnaStevec"></span></div>
+        <div id="mediaVrsta" class="media-vrsta"></div>
+      </div>
+    </div>
+
+    <footer id="noga">
+      <span><kbd data-t="tipkaKlik"></kbd><span data-t="odpri"></span></span>
+      <span><kbd>Esc</kbd><span data-t="domov"></span></span>
+      <span><kbd>F11</kbd><span data-t="celozaslonsko"></span></span>
+      <span class="podpis" data-t="podpis"></span>
+    </footer>
+  </main>
+</div>
+
+<!-- Iskanje -->
+<div class="sloj" id="slojIskanje"><div class="tancica"></div><div class="plosca zadetki" id="zadetki"></div></div>
+<!-- Hitre nastavitve -->
+<div class="sloj" id="slojHitro"><div class="tancica"></div><div class="plosca" id="hitro"></div></div>
+<!-- Napajanje -->
+<div class="sloj" id="slojNapajanje"><div class="tancica"></div><div class="plosca" id="napajanje"></div></div>
+<!-- Dodaj spletno aplikacijo -->
+<div class="sloj" id="slojDodaj"><div class="tancica"></div>
+  <form class="plosca" id="obrazecDodaj">
+    <h3 data-t="dodajSpletno"></h3>
+    <input id="dodajIme" data-ph="imeAplikacije" maxlength="40">
+    <input id="dodajNaslov" data-ph="naslovAplikacije" maxlength="300">
+    <label class="dodaj-medijska-vrsta" id="dodajMedijskaVrstaPolje" hidden><span data-t="mediaVrstaVira"></span>
+      <select id="dodajMedijskaVrsta">
+        <option value="video" data-t="media_video"></option><option value="glasba" data-t="media_glasba"></option>
+        <option value="filmi" data-t="media_filmi"></option><option value="serije" data-t="media_serije"></option>
+        <option value="tv" data-t="media_tv"></option><option value="radio" data-t="media_radio"></option>
+      </select>
+    </label>
+    <p class="drobno" data-t="dodajNamig"></p>
+    <div class="gumbi"><button type="button" class="gumb" id="dodajPreklici" data-t="preklici"></button><button type="submit" class="gumb glavni" data-t="dodaj"></button></div>
+  </form>
+</div>
+<!-- Izbrane medijske mape: pregled in odstranitev (datoteke ostanejo na disku) -->
+<div class="sloj" id="slojMediaMape"><div class="tancica"></div>
+  <div class="plosca media-mape-plosca" role="dialog" aria-modal="true" aria-labelledby="mediaMapeNaslov">
+    <span class="media-kicker">SAFEER MEDIA</span>
+    <h3 id="mediaMapeNaslov" data-t="mediaMape"></h3>
+    <p class="drobno" data-t="mediaMapeOpis"></p>
+    <div class="media-mape-seznam" id="mediaMapeSeznam"></div>
+    <div class="gumbi"><button type="button" class="gumb" id="mediaMapeZapri" data-t="zapri"></button><button type="button" class="gumb glavni" id="mediaMapeDodaj"><svg data-ikona="mapa"></svg><span data-t="dodajMapoMedijev"></span></button></div>
+  </div>
+</div>
+<div class="sloj" id="slojPrilagodi"><div class="tancica"></div>
+  <div class="plosca media-mape-plosca prilagodi-plosca" role="dialog" aria-modal="true" aria-labelledby="prilagodiNaslov" aria-describedby="prilagodiOpis">
+    <span class="media-kicker">SAFEER MEDIA</span>
+    <h3 id="prilagodiNaslov" data-t="mediaPrilagodiNaslov"></h3>
+    <p class="drobno" id="prilagodiOpis" data-t="mediaPrilagodiOpis"></p>
+    <div class="prilagodi-seznam" id="prilagodiSeznam"></div>
+    <div class="gumbi"><button type="button" class="gumb glavni" id="prilagodiZapri" data-t="zapri"></button></div>
+  </div>
+</div>
+<div class="sloj" id="slojMediaNaprave"><div class="tancica"></div>
+  <div class="plosca media-mape-plosca media-naprave-plosca" role="dialog" aria-modal="true" aria-labelledby="mediaNapraveNaslov">
+    <span class="media-kicker">SAFEER MEDIA · SAFEER LINK</span>
+    <h3 id="mediaNapraveNaslov" data-t="mediaNaprave"></h3>
+    <p class="drobno" id="mediaNapravePot" data-t="mediaNapraveOpis"></p>
+    <div class="media-mape-seznam media-naprave-seznam" id="mediaNapraveSeznam" aria-live="polite"></div>
+    <div class="gumbi"><button type="button" class="gumb" id="mediaNapraveNazaj" data-t="mediaNapravaNazaj" hidden></button><button type="button" class="gumb" id="mediaNapraveZapri" data-t="zapri"></button></div>
+  </div>
+</div>
+<!-- Naloga 131: debrid storitve - kljuci (shranjeni sifrirani) in »samo takoj predvajljivo«. -->
+<div class="sloj" id="slojDebrid"><div class="tancica"></div>
+  <div class="plosca media-mape-plosca debrid-plosca" role="dialog" aria-modal="true" aria-labelledby="debridNaslov" aria-describedby="debridPojasnilo">
+    <span class="media-kicker">SAFEER MEDIA · DEBRID</span>
+    <h3 id="debridNaslov" data-t="debridNaslov"></h3>
+    <p class="drobno" id="debridPojasnilo" data-t="debridPojasnilo"></p>
+    <div class="debrid-seznam" id="debridSeznam"></div>
+    <label class="debrid-takoj"><input type="checkbox" id="debridSamoTakoj"> <span data-t="debridSamoTakoj"></span></label>
+    <p class="drobno debrid-stanje" id="debridStanjeVnosa" role="status" aria-live="polite"></p>
+    <div class="gumbi"><button type="button" class="gumb" id="debridZapri" data-t="zapri"></button></div>
+  </div>
+</div>
+<div class="sloj" id="slojMagnet"><div class="tancica"></div>
+  <div class="plosca media-mape-plosca magnet-plosca" role="dialog" aria-modal="true" aria-labelledby="magnetNaslov">
+    <span class="media-kicker">SAFEER MEDIA · MAGNET</span>
+    <h3 id="magnetNaslov" data-t="magnetNaslov"></h3>
+    <form class="magnet-vnos" id="magnetObrazec"><input id="magnetPolje" type="text" autocomplete="off" spellcheck="false" placeholder="magnet:?xt=urn:btih:…"><button type="submit" class="gumb glavni" id="magnetOdpri" data-t="magnetOdpri"></button></form>
+    <div class="magnet-vsebina" id="magnetVsebina" aria-live="polite"></div>
+    <h4 class="magnet-podnaslov" data-t="magnetPrenosi"></h4>
+    <div class="media-mape-seznam magnet-prenosi" id="magnetPrenosi"></div>
+    <p class="drobno magnet-opomba" data-t="magnetOpomba"></p>
+    <div class="gumbi"><button type="button" class="gumb" id="magnetDeliDatoteko" data-t="magnetDeliDatoteko"></button><button type="button" class="gumb" id="magnetDeliMapo" data-t="magnetDeliMapo"></button><button type="button" class="gumb" id="magnetPrivzeto" data-t="magnetPrivzeto" hidden></button><button type="button" class="gumb" id="magnetZapri" data-t="zapri"></button></div>
+  </div>
+</div>
+<!-- Pregledovalnik slik -->
+<div class="sloj" id="slojGalerija" role="dialog" aria-modal="true" aria-label="Gallery"><div class="tancica galerija-tancica"></div>
+  <figure class="galerija">
+    <img id="galerijaSlika" alt="" decoding="async">
+    <figcaption><b id="galerijaNapis"></b><span id="galerijaStevec"></span></figcaption>
+  </figure>
+  <button class="galerija-gumb levo" id="galerijaNazaj" type="button" data-naslov="mediaPrejsnjaSlika" aria-label="Previous"><svg data-ikona="desno"></svg></button>
+  <button class="galerija-gumb desno" id="galerijaNaprej" type="button" data-naslov="mediaNaslednjaSlika" aria-label="Next"><svg data-ikona="desno"></svg></button>
+  <div class="galerija-orodja">
+    <button class="gumb" id="galerijaOdpri" type="button"><span data-t="mediaOdpriVAplikaciji"></span></button>
+    <button class="galerija-zapri" id="galerijaZapri" type="button" data-naslov="zapri" aria-label="Close"><svg data-ikona="x"></svg></button>
+  </div>
+</div>
+<!-- Uporabnikov neposredni TV ali radijski tok -->
+<div class="sloj" id="slojMediaTok"><div class="tancica"></div>
+  <form class="plosca media-tok-obrazec" id="obrazecMediaTok">
+    <span class="media-kicker">SAFEER MEDIA</span>
+    <h3 data-t="mediaDodajPostajo"></h3>
+    <p class="drobno" data-t="mediaTokNamig"></p>
+    <label><span data-t="mediaImePostaje"></span><input id="mediaTokIme" required maxlength="80" autocomplete="off" data-ph="mediaImePostaje"></label>
+    <label><span data-t="mediaVrstaPostaje"></span><select id="mediaTokVrsta"><option value="tv" data-t="media_tv"></option><option value="radio" data-t="media_radio"></option></select></label>
+    <label><span data-t="mediaNaslovToka"></span><input id="mediaTokUrl" type="url" required maxlength="2048" autocomplete="off" placeholder="https://example.org/live.m3u8"></label>
+    <div class="gumbi"><button type="button" class="gumb" id="mediaTokPreklici" data-t="preklici"></button><button class="gumb glavni" type="submit" data-t="mediaShraniPredvajaj"></button></div>
+  </form>
+</div>
+<!-- Kanal: ponovni vnos gesla ali odstranitev -->
+<div class="sloj" id="slojKanalUredi"><div class="tancica"></div>
+  <form class="plosca kanal-carovnik" id="obrazecKanalUredi">
+    <h3 id="kanalUrediNaslov"></h3>
+    <p class="drobno" id="kanalUrediOpis"></p>
+    <!-- Vklop kanala (lastnik, 15. 10. 2026): izklopljen se ne povezuje, ne steje in ne obvesca; nastavitve ostanejo -->
+    <button type="button" class="stikalo" id="kanalUrediVklop" role="switch" aria-checked="true"><div><span data-t="kanalVklopljen"></span><small data-t="kanalVklopljenPod"></small></div><i></i></button>
+    <input id="kanalUrediGeslo" type="password" autocomplete="current-password" data-ph="gesloAplikacije">
+    <div class="gumbi"><button type="button" class="gumb" id="kanalOdstrani" data-t="odstraniKanal"></button><button type="button" class="gumb" id="kanalUrediPreklici" data-t="preklici"></button><button class="gumb glavni" type="submit" data-t="povezi"></button></div>
+  </form>
+</div>
+
+<!-- Vgrajeni kanal: ime, vklop, vrstni red, podatki strani, odstranitev -->
+<div class="sloj" id="slojVgrajenUredi"><div class="tancica"></div>
+  <form class="plosca kanal-carovnik" id="obrazecVgrajenUredi">
+    <h3 id="vgrajenUrediNaslov"></h3>
+    <p class="drobno" id="vgrajenUrediOpis"></p>
+    <label class="drobno"><span data-t="kanalIme"></span><input id="vgrajenUrediIme" type="text" maxlength="60" autocomplete="off"></label>
+    <button type="button" class="stikalo" id="vgrajenUrediVklop" role="switch" aria-checked="true"><div><span data-t="kanalVklopljen"></span><small data-t="kanalVklopljenPod"></small></div><i></i></button>
+    <div class="gumbi levo"><button type="button" class="gumb" id="vgrajenUrediGor" data-t="kanalGor"></button><button type="button" class="gumb" id="vgrajenUrediDol" data-t="kanalDol"></button><button type="button" class="gumb" id="vgrajenUrediPodatki" data-t="kanalIzbrisiPodatke"></button></div>
+    <label class="drobno potrditev"><input type="checkbox" id="vgrajenUrediPodatkeTudi"><span data-t="kanalOdstraniPodatke"></span></label>
+    <div class="gumbi"><button type="button" class="gumb" id="vgrajenUrediOdstrani" data-t="odstraniKanal"></button><button type="button" class="gumb" id="vgrajenUrediPreklici" data-t="preklici"></button><button class="gumb glavni" type="submit" data-t="shrani"></button></div>
+  </form>
+</div>
+
+<!-- Poraba kanalov (gumb »Info«, lastnik 15. 10. 2026): pomnilnik, procesor in disk po kanalih + SKUPAJ -->
+<div class="sloj" id="slojPoraba"><div class="tancica"></div>
+  <section class="plosca poraba-plosca" role="dialog" aria-modal="true" aria-labelledby="porabaNaslov">
+    <h3 id="porabaNaslov" data-t="porabaNaslov"></h3>
+    <p class="drobno" data-t="porabaOpis"></p>
+    <div class="poraba-tabela-ovoj"><table class="poraba-tabela" id="porabaTabela" aria-describedby="porabaOpomba">
+      <thead><tr><th scope="col" data-t="porabaKanal"></th><th scope="col" data-t="porabaPomnilnik"></th><th scope="col" data-t="porabaProcesor"></th><th scope="col" data-t="porabaDisk"></th><th scope="col" data-t="porabaStanje"></th></tr></thead>
+      <tbody id="porabaVrstice"></tbody><tfoot id="porabaSkupaj"></tfoot></table></div>
+    <p class="drobno poraba-opomba" id="porabaOpomba"></p>
+    <div class="gumbi"><button type="button" class="gumb glavni" id="porabaZapri" data-t="zapri"></button></div>
+  </section>
+</div>
+
+<!-- Novo e-sporocilo ali osnutek (lastnik, 14. 10. 2026: v Sporocilih je manjkalo) -->
+<div class="sloj" id="slojNovo"><div class="tancica"></div>
+  <form class="plosca kanal-carovnik novo-sporocilo" id="obrazecNovo">
+    <h3 data-t="novoSporocilo"></h3>
+    <label class="drobno"><span data-t="novoOd"></span><select id="novoOd"></select></label>
+    <input id="novoZa" type="email" autocomplete="email" data-ph="novoZa" required>
+    <input id="novoZadeva" type="text" autocomplete="off" data-ph="novoZadeva" maxlength="300">
+    <textarea id="novoBesedilo" rows="14" data-ph="napisiSporocilo"></textarea>
+    <div class="priloge-vrstica"><button type="button" class="gumb" id="novoPrilozi"><svg data-ikona="sponka"></svg><span data-t="prilozi"></span></button>
+      <div class="priloge-cipi" id="novoPriloge" hidden></div></div>
+    <p class="drobno" id="novoNapaka" hidden></p>
+    <div class="gumbi"><button type="button" class="gumb" id="novoOdstrani" data-t="odstraniOsnutek" hidden></button><button type="button" class="gumb" id="novoPreklici" data-t="preklici"></button><button type="button" class="gumb" id="novoOsnutek" data-t="shraniOsnutek"></button><button class="gumb glavni" type="submit" data-t="posljiSporocilo"></button></div>
+  </form>
+</div>
+
+<!-- Priponka, ki je lahko nevarna (program, skripta, dokument z makri): potrditev pred prenosom ali odpiranjem -->
+<div class="sloj" id="slojNevarno"><div class="tancica"></div>
+  <div class="plosca kanal-carovnik" role="alertdialog" aria-modal="true" aria-labelledby="nevarnoNaslov" aria-describedby="nevarnoOpis">
+    <h3 id="nevarnoNaslov" data-t="priponkaNevarnaNaslov"></h3>
+    <p class="drobno" id="nevarnoOpis"></p>
+    <div class="gumbi"><button type="button" class="gumb" id="nevarnoPreklici" data-t="preklici"></button><button type="button" class="gumb" id="nevarnoNadaljuj" data-t="priponkaVseeno"></button></div>
+  </div>
+</div>
+
+<!-- Torrent brez debrida: naslov IP v roju nikoli tiho (lastnik 25. 10. 2026, kot Android opozoriPredRojem) -->
+<div class="sloj" id="slojRoj"><div class="tancica"></div>
+  <div class="plosca kanal-carovnik" role="alertdialog" aria-modal="true" aria-labelledby="rojNaslov" aria-describedby="rojOpis">
+    <h3 id="rojNaslov" data-t="rojNaslov"></h3>
+    <p class="drobno" id="rojOpis"></p>
+    <div class="gumbi roj-gumbi"><button type="button" class="gumb" id="rojPreklici" data-t="preklici"></button><button type="button" class="gumb" id="rojZnova" data-t="rojZnova"></button><button type="button" class="gumb" id="rojTorbox" data-t="rojTorbox"></button><button type="button" class="gumb" id="rojNeposredno" data-t="rojNeposredno"></button></div>
+  </div>
+</div>
+
+<!-- Safeer Chat: izbira naprave v Linku -->
+<div class="sloj" id="slojPisi"><div class="tancica"></div>
+  <div class="plosca kanal-carovnik">
+    <h3 data-t="pisiNapravi"></h3>
+    <div class="pisi-naprave" id="pisiNaprave"></div>
+    <div class="gumbi"><button type="button" class="gumb" id="pisiPreklici" data-t="preklici"></button></div>
+  </div>
+</div>
+
+<!-- Dodaj komunikacijski kanal -->
+<div class="sloj" id="slojKanal"><div class="tancica"></div>
+  <form class="plosca kanal-carovnik" id="obrazecKanal">
+    <!-- Zapri in Preklici sta vedno vidna (glava in gumbi ostaneta na mestu, ko se seznam aplikacij pomika) -->
+    <div class="kanal-carovnik-glava"><h3 data-t="dodajKanal"></h3><button type="button" class="gumb-ikona" id="kanalZapri" data-naslov="zapri"><svg data-ikona="x"></svg></button></div>
+    <div class="filtri" id="kanalVrstaIzbira"><button type="button" class="izbran" data-vrsta="email" data-t="eposta"></button><button type="button" data-vrsta="chatwoot">Chatwoot</button><button type="button" data-vrsta="aplikacije" data-t="kanalAplikacije"></button><button type="button" data-vrsta="api" data-t="kanalLastniApi"></button></div>
+    <input type="hidden" id="kanalVrsta" value="email">
+    <input type="hidden" id="kanalPonudnik" value="">
+    <!-- E-posta, korak 1: ponudnik s seznama (streznike pozna Safeer) -->
+    <div id="kanalPonudniki">
+      <p class="drobno" data-t="kanalKjeImas"></p>
+      <div class="ponudniki-mreza" id="kanalPonudnikiMreza"></div>
+    </div>
+    <!-- E-posta, korak 2: naslov + geslo + navodila -->
+    <div id="kanalEmail" hidden>
+      <button type="button" class="gumb kanal-nazaj" id="kanalZamenjaj" data-t="kanalDrugPonudnik"></button>
+      <input id="kanalNaslov" type="email" autocomplete="username" data-ph="epostniNaslov">
+      <input id="kanalGeslo" type="password" autocomplete="current-password" data-ph="gesloAplikacije">
+      <button type="button" class="gumb" id="kanalNapredno" data-t="kanalNapredno"></button>
+      <div class="dva" id="kanalStrezniki" hidden><input id="kanalImap" placeholder="IMAP"><input id="kanalSmtp" placeholder="SMTP"></div>
+      <div class="kanal-navodila"><b data-t="kanalKajNarediti"></b><p id="kanalNavodila"></p>
+        <button type="button" class="gumb glavni kanal-stran-gesla" id="kanalStranGesla" data-t="kanalStranGesla" hidden></button></div>
+    </div>
+    <div id="kanalChatwoot" hidden>
+      <input id="kanalUrl" type="url" placeholder="https://chatwoot.example">
+      <input id="kanalRacun" type="number" min="1" data-ph="stevilkaRacuna">
+      <input id="kanalZeton" type="password" autocomplete="off" data-ph="apiZeton">
+    </div>
+    <!-- Lastni API: uporabnik ima zeton svoje aplikacije (Matrix / Telegram Bot) - odprti protokoli, brez licenc -->
+    <div id="kanalApi" hidden>
+      <p class="drobno" data-t="kanalLastniApiOpis"></p>
+      <div class="filtri" id="kanalApiProtokol"><button type="button" class="izbran" data-protokol="matrix">Matrix</button><button type="button" data-protokol="telegram_bot">Telegram Bot</button></div>
+      <input type="hidden" id="kanalProtokol" value="matrix">
+      <input id="kanalApiStreznik" type="text" autocomplete="off" placeholder="https://matrix.org">
+      <input id="kanalApiZeton" type="password" autocomplete="off" data-ph="apiZeton">
+      <input id="kanalApiIme" type="text" maxlength="60" data-ph="kanalApiIme">
+      <div class="kanal-navodila"><b data-t="kanalKajNarediti"></b><p id="kanalApiNavodila"></p></div>
+    </div>
+    <!-- Aplikacije: ponudniki brez IMAP/SMTP in klepeti - uradna spletna aplikacija ali uradna stran za prenos -->
+    <div id="kanalAplikacijeSeznam" hidden>
+      <p class="drobno" data-t="kanalAplikacijeOpis"></p>
+      <div id="kanalAplikacijeMreza"></div>
+    </div>
+    <p class="kanal-napaka" id="kanalNapaka" role="alert" hidden></p>
+    <p class="drobno" id="kanalSkrivnostOpis" data-t="skrivnostOpis"></p>
+    <div class="gumbi"><button type="button" class="gumb" id="kanalPreklici" data-t="preklici"></button><button class="gumb glavni" type="submit" id="kanalPovezi" data-t="povezi"></button></div>
+  </form>
+</div>
+<!-- Nazaj v Linux Mint -->
+<div class="sloj" id="slojMint"><div class="tancica"></div>
+  <div class="plosca">
+    <h3 data-t="nazajVMint"></h3>
+    <p class="drobno" data-t="nazajOpis"></p>
+    <div class="gumbi">
+      <button type="button" class="gumb" id="mintPreklici" data-t="preklici"></button>
+      <button type="button" class="gumb" id="mintZaStalno" data-t="zaStalno"></button>
+      <button type="button" class="gumb glavni" id="mintSamoTokrat" data-t="samoTokrat"></button>
+    </div>
+  </div>
+</div>
+<!-- Vodnik ob prvem zagonu: jezik, racuni, Scit, Safeer Link, konec (os.js: vodnik*). Vsak korak je preskocljiv. -->
+<div class="sloj" id="slojVodnik" role="dialog" aria-modal="true" aria-labelledby="vodnikNaslov"><div class="tancica"></div>
+  <div class="plosca">
+    <small class="drobno" id="vodnikKorak"></small>
+    <h3 id="vodnikNaslov"></h3>
+    <p class="drobno" id="vodnikOpis"></p>
+    <div id="vodnikVsebina"></div>
+    <div class="gumbi">
+      <button type="button" class="gumb" id="vodnikPreskociVse" data-t="vdPreskociVse"></button>
+      <span class="raztegni"></span>
+      <button type="button" class="gumb" id="vodnikNazaj" data-t="vdNazaj"></button>
+      <button type="button" class="gumb" id="vodnikPreskoci"></button>
+      <button type="button" class="gumb glavni" id="vodnikNaprej"></button>
+    </div>
+  </div>
+</div>
+<!-- Safeer OS iz menija po »Nazaj na Cinnamon«: spet ob prijavi ali samo zdaj -->
+<div class="sloj" id="slojVrnitev" role="dialog" aria-modal="true"><div class="tancica"></div>
+  <div class="plosca">
+    <h3 data-t="vrNaslov"></h3>
+    <p class="drobno" data-t="vrOpis"></p>
+    <div class="gumbi">
+      <button type="button" class="gumb" id="vrnitevNe" data-t="vrSamoZdaj"></button>
+      <button type="button" class="gumb glavni" id="vrnitevDa" data-t="vrDa"></button>
+    </div>
+  </div>
+</div>
+<!-- Katalog Medijskega centra: podrobnosti filma ali serije, meni »na seznam«, dodatki in viri. -->
+<div class="kat-podrobnosti" id="mediaPodrobnosti" hidden>
+  <div class="kat-podrobnosti-glava">
+    <button class="gumb" id="mediaPodrobnostiNazaj" type="button">← <span data-t="nazaj"></span></button>
+    <button class="gumb-ikona" id="mediaPodrobnostiZapri" type="button" data-naslov="zapri"><svg data-ikona="x"></svg></button>
+  </div>
+  <div class="kat-podrobnosti-junak" id="mediaPodrobnostiJunak"></div>
+  <section class="kat-kje-gledati" id="mediaWatchProviders" aria-live="polite"></section>
+  <h3 id="mediaSezoneNaslov"></h3><div class="kat-sezone" id="mediaSezone"></div>
+  <h3 id="mediaEpizodeNaslov"></h3><div class="kat-epizode" id="mediaEpizode"></div>
+</div>
+<div class="kat-seznam-meni" id="mediaSeznamMeni" hidden></div>
+<!-- Meni kartice: desni klik, tipka Meni ali Shift+F10, na igralnem plosku Y (srcek, ogledano). -->
+<div class="kat-meni-kartice" id="mediaKarticaMeni" role="menu" hidden></div>
+<!-- Naslednja epizoda: po koncu epizode Safeer ponudi naslednjo in jo po odstevanju zacne sam (kot Jellyfin). -->
+<div class="media-naslednja" id="naslEpPlosca" role="dialog" aria-labelledby="naslEpNaslov" aria-describedby="naslEpPod" hidden>
+  <div class="media-naslednja-slika" id="naslEpSlika" aria-hidden="true"></div>
+  <div class="media-naslednja-besedilo"><small data-t="naslednjaNaslov"></small><b id="naslEpNaslov"></b><span id="naslEpPod"></span><span class="media-naslednja-cas" id="naslEpCas"></span></div>
+  <div class="media-naslednja-gumbi"><button class="gumb glavni" id="naslEpZdaj" type="button" data-t="naslednjaZdaj"></button><button class="gumb" id="naslEpNe" type="button" data-t="naslednjaNeZdaj"></button></div>
+</div>
+<!-- Oseba: preimenuj / zdruzi z drugo osebo -->
+<div class="sloj" id="slojOseba"><div class="tancica"></div>
+  <form class="plosca kanal-carovnik" id="obrazecOseba">
+    <h3 id="osebaNaslov"></h3>
+    <p class="drobno" id="osebaOpis"></p>
+    <input id="osebaIme" type="text" maxlength="80" autocomplete="off">
+    <select id="osebaIzbira" hidden></select>
+    <div class="gumbi"><button type="button" class="gumb" id="osebaPreklici" data-t="preklici"></button><button class="gumb glavni" type="submit" id="osebaPotrdi" data-t="shrani"></button></div>
+  </form>
+</div>
+<div class="spor-meni" id="sporocilaMeni" role="menu" hidden></div>
+<div class="sloj" id="slojKatViri"><div class="tancica"></div>
+  <div class="plosca kat-viri-plosca" role="dialog" aria-modal="true" aria-labelledby="katViriNaslov">
+    <span class="media-kicker">SAFEER MEDIA</span>
+    <h3 id="katViriNaslov" data-t="katDodatki"></h3>
+    <p class="drobno" data-t="katDodatkiOpis"></p>
+    <!-- Najhitrejsa pot do dodatkov Stremio (lastnik, 11. 10. 2026): imenik dodatkov, gumb Install doda dodatek sem;
+         aplikacije Stremio ni treba namestiti. -->
+    <div class="kat-stremio-pot">
+      <button type="button" class="gumb glavni" id="katPoisciDodatke"><svg data-ikona="splet"></svg><span data-t="katPoisciDodatke"></span></button>
+      <p class="drobno" data-t="katStremioBrezAplikacije"></p>
+    </div>
+    <form class="kat-dodaj-vir kat-dodaj-streznik" id="mediaDodajStreznik">
+      <select id="mediaStreznikVrsta" aria-label="Vrsta">
+        <option value="stremio" data-t="katVrstaStremio"></option>
+        <option value="jellyfin">Jellyfin</option><option value="emby">Emby</option>
+        <option value="plex">Plex</option><option value="navidrome">Navidrome</option>
+        <option value="kodi" data-t="katVrstaKodi"></option><option value="tvheadend">TVHeadend</option>
+        <option value="dlna">DLNA / UPnP</option><option value="funkwhale">Funkwhale</option><option value="azuracast">AzuraCast</option>
+      </select>
+      <input id="mediaStreznikUrl" type="text" maxlength="1024" autocomplete="off" required>
+      <button class="gumb" type="button" id="katPrilepi" data-t="katPrilepi"></button>
+      <input id="mediaStreznikIme" type="text" maxlength="80" data-ph="katImeNeobvezno" autocomplete="off">
+      <input id="mediaStreznikUporabnik" type="text" maxlength="160" data-ph="katUporabnik" autocomplete="off" hidden>
+      <input id="mediaStreznikSkrivnost" type="password" maxlength="4096" data-ph="katGeslo" autocomplete="off" hidden>
+      <button class="gumb glavni" type="submit" data-t="katPovezi"></button>
+    </form>
+    <form class="kat-dodaj-vir" id="mediaDodajVir">
+      <input id="mediaVirUrl" type="text" maxlength="1024" data-ph="katNaslovVira" autocomplete="off">
+      <input id="mediaVirIme" type="text" maxlength="80" data-ph="katImeNeobvezno" autocomplete="off">
+      <button class="gumb" type="submit" data-t="katVirDodaj"></button>
+    </form>
+    <p class="drobno kat-vir-sporocilo" id="katVirSporocilo" aria-live="polite"></p>
+    <!-- Kategorija »Zasebno« (lastnik, 17. 10. 2026): vsebina dodatkov za odrasle samo, ce jo uporabnik vklopi. -->
+    <button class="stikalo kat-zasebno" id="katZasebno" type="button" role="switch" aria-checked="false"><svg data-ikona="zakleni"></svg><div><span data-t="katZasebno"></span><small data-t="katZasebnoPod"></small></div><i></i></button>
+    <div class="kat-viri" id="katViri"></div>
+    <!-- Lastni vgrajeni viri (core/os_vgrajeni_viri.py, assets/os/vgrajeno.js): seznam je prazen, vsak vir doda uporabnik
+         sam in ga uporablja na lastno odgovornost; Scit ga varuje ne glede na stran. -->
+    <section class="vgr-sekcija" aria-labelledby="vgrNaslov">
+      <h4 id="vgrNaslov" data-t="vgrNaslov"></h4>
+      <p class="drobno vgr-odgovornost" data-t="vgrOdgovornost"></p>
+      <div class="kat-viri" id="vgrSeznam" role="list" aria-labelledby="vgrNaslov"></div>
+      <form class="vgr-obrazec" id="vgrObrazec" novalidate>
+        <select id="vgrVrsta" data-naslov="vgrVrsta"><option value="url" data-t="vgrVrstaUrl"></option><option value="komponenta" data-t="vgrVrstaKomponenta"></option></select>
+        <input id="vgrIme" type="text" maxlength="80" autocomplete="off" data-ph="vgrIme">
+        <input id="vgrUrl" type="text" maxlength="2048" autocomplete="off" spellcheck="false" data-ph="vgrUrlPh">
+        <textarea id="vgrKoda" rows="8" maxlength="200000" spellcheck="false" data-ph="vgrKodaPh" hidden></textarea>
+        <p class="drobno vgr-namig" id="vgrNamig" data-t="vgrZnacke"></p>
+        <label class="vgr-potrdi" id="vgrPojavnaPolje"><input type="checkbox" id="vgrPojavna"><span data-t="vgrPojavna"></span></label>
+        <div class="gumbi"><button type="button" class="gumb" id="vgrPreizkusi" data-t="vgrPreizkusi"></button><button type="button" class="gumb" id="vgrPreklici" data-t="preklici" hidden></button><button type="submit" class="gumb glavni" id="vgrShrani" data-t="vgrDodaj"></button></div>
+        <p class="drobno kat-vir-sporocilo" id="vgrSporocilo" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <!-- Lastnik 21. 11. 2026: v oknu Viri je bil viden samo ponudnik Usenet; shranjeni kljuci debrid storitev in
+         indeksator so bili samo v oknu »Debrid storitve« (do njega le prek izbire ob zvrsteh). Tu je njihov povzetek in
+         gumb do istega okna - obrazca ne podvajamo. -->
+    <section class="vgr-sekcija" id="debridSekcija" aria-labelledby="debridSekcijaNaslov">
+      <h4 id="debridSekcijaNaslov" data-t="debridNaslov"></h4>
+      <div class="drobno" id="debridPovzetek" aria-live="polite"></div>
+      <button type="button" class="gumb" id="debridOdpriIzVirov" data-t="debridNastavitve"></button>
+    </section>
+    <!-- Kljuc TMDB (plakati in opisi): vsak uporabnik vnese svojega; polje je ob vsakem odprtju prazno, kljuc se ne vrne
+         na stran (core/os_media.tmdb_*, most mediaTmdbKljuc). -->
+    <section class="vgr-sekcija tmdb-sekcija" id="tmdbSekcija" aria-labelledby="tmdbNaslov">
+      <h4 id="tmdbNaslov" data-t="tmdbNaslov"></h4>
+      <p class="drobno vgr-odgovornost" id="tmdbNavodilo" data-t="tmdbNavodilo"></p>
+      <p class="drobno unp-stanje" id="tmdbStanje" role="status" aria-live="polite"></p>
+      <form class="tmdb-obrazec" id="tmdbObrazec" novalidate autocomplete="off">
+        <label class="unp-polje"><span data-t="tmdbPolje"></span><input id="tmdbKljuc" type="password" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="tmdbNavodilo"></label>
+        <div class="gumbi"><button type="button" class="gumb" id="tmdbOdstrani" data-t="tmdbOdstrani"></button><button type="submit" class="gumb glavni" id="tmdbPreveri" data-t="tmdbPreveri"></button></div>
+        <p class="drobno kat-vir-sporocilo" id="tmdbSporocilo" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <!-- Lasten ponudnik Usenet (naloga 114, core/usenet_vezava.py): geslo gre samo v sistemsko zbirko in se nikoli ne
+         vrne na stran (polje je ob vsakem odprtju prazno); »Preveri« samo na klik, izid je koda iz besedila.js. -->
+    <section class="vgr-sekcija unp-sekcija" id="unpSekcija" aria-labelledby="unpNaslov">
+      <h4 id="unpNaslov" data-t="unpNaslov"></h4>
+      <p class="drobno vgr-odgovornost" data-t="unpOpis"></p>
+      <p class="drobno unp-stanje" id="unpStanje"></p>
+      <form class="unp-obrazec" id="unpObrazec" novalidate autocomplete="off">
+        <label class="unp-polje"><span data-t="unpIme"></span><input id="unpIme" type="text" maxlength="80" autocomplete="off"></label>
+        <label class="unp-polje"><span data-t="unpStreznik"></span><input id="unpStreznik" type="text" maxlength="253" autocomplete="off" spellcheck="false" autocapitalize="off" data-ph="unpStreznikPh"></label>
+        <label class="unp-polje"><span data-t="unpVrata"></span><input id="unpVrata" type="number" min="1" max="65535" inputmode="numeric" value="563"></label>
+        <label class="unp-polje"><span data-t="unpUporabnik"></span><input id="unpUporabnik" type="text" maxlength="400" autocomplete="username" spellcheck="false" autocapitalize="off"></label>
+        <label class="unp-polje"><span data-t="unpGeslo"></span><input id="unpGeslo" type="password" maxlength="400" autocomplete="current-password"></label>
+        <label class="unp-polje"><span data-t="unpPovezav"></span><input id="unpPovezav" type="number" min="1" max="100" inputmode="numeric" value="8" aria-describedby="unpNamigPovezav"></label>
+        <p class="drobno unp-siroko" id="unpNamigPovezav" data-t="unpNamigPovezav"></p>
+        <label class="vgr-potrdi unp-siroko"><input type="checkbox" id="unpTls" checked><span data-t="unpTls"></span></label>
+        <div class="unp-siroko unp-brez-tls" id="unpBrezTls" hidden>
+          <p class="drobno unp-opozorilo" role="alert" data-t="unpOpozoriloBrezTls"></p>
+          <label class="vgr-potrdi"><input type="checkbox" id="unpBrezTlsPotrdi"><span data-t="unpPotrdiBrezTls"></span></label>
+        </div>
+        <div class="gumbi unp-siroko"><button type="button" class="gumb" id="unpPozabi" data-t="unpPozabi"></button><button type="button" class="gumb" id="unpPreveri" data-t="unpPreveri"></button><button type="submit" class="gumb glavni" id="unpShrani" data-t="unpShrani"></button></div>
+        <p class="drobno kat-vir-sporocilo unp-siroko" id="unpSporocilo" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <div class="gumbi"><button type="button" class="gumb" id="mediaOdkrijDlna" data-t="katOdkrijDlna"></button><button type="button" class="gumb" id="katViriZapri" data-t="zapri"></button></div>
+  </div>
+</div>
+<!-- Obvestilo ob prvem lastnem vgrajenem viru: enkrat, potrdi ga en gumb (lastnik, 15. 10. 2026). -->
+<div class="sloj" id="slojVgrOdgovornost"><div class="tancica"></div>
+  <div class="plosca media-mape-plosca" role="alertdialog" aria-modal="true" aria-labelledby="vgrOdgNaslov" aria-describedby="vgrOdgBesedilo">
+    <span class="media-kicker">SAFEER MEDIA</span>
+    <h3 id="vgrOdgNaslov" data-t="vgrNaslov"></h3>
+    <p id="vgrOdgBesedilo" data-t="vgrOdgovornost"></p>
+    <div class="gumbi"><button type="button" class="gumb glavni" id="vgrOdgPotrdi" data-t="vgrRazumem"></button></div>
+  </div>
+</div>
+<!-- Vticniki strežnika Jellyfin (core/jellyfin_vticniki.py): tecejo na uporabnikovem strežniku, Safeer jih le upravlja. -->
+<div class="sloj" id="slojJellyfin"><div class="tancica"></div>
+  <div class="plosca kat-viri-plosca jf-plosca" role="dialog" aria-modal="true" aria-labelledby="jfNaslov" aria-describedby="jfOpis">
+    <span class="media-kicker">SAFEER MEDIA · JELLYFIN</span>
+    <h3 id="jfNaslov" data-t="jfVticniki"></h3>
+    <p class="drobno" id="jfOpis" data-t="jfOpis"></p>
+    <div class="jf-zagon" id="jfZagon" hidden>
+      <p id="jfZagonBesedilo" data-t="jfPotrebenZagon"></p>
+      <button type="button" class="gumb glavni" id="jfZagonGumb"><svg data-ikona="ponovno"></svg><span data-t="jfZazeniZnova"></span></button>
+    </div>
+    <p class="drobno kat-vir-sporocilo" id="jfSporocilo" aria-live="polite"></p>
+    <div class="jf-vsebina" id="jfVsebina"></div>
+    <div class="gumbi"><button type="button" class="gumb" id="jfOsvezi"><svg data-ikona="ponovno"></svg><span data-t="katOsvezi"></span></button><button type="button" class="gumb" id="jfZapri" data-t="zapri"></button></div>
+  </div>
+</div>
+<!-- Prostori (Safeer Link Spaces, MVP): ta racunalnik in zasloni povezanih naprav (os.js prostori*, safeer_os._prostori,
+     core/link_prostori.py). Izbira odpre zaslon naprave po obstojeci poti (oddaljeni zaslon / deljenje zaslona). -->
+<div class="sloj" id="slojProstori"><div class="tancica"></div>
+  <section class="plosca prostori-plosca" role="dialog" aria-modal="true" aria-labelledby="prostoriNaslov" aria-describedby="prostoriPod">
+    <div class="prostori-glava">
+      <h3 id="prostoriNaslov" data-t="prostori"></h3>
+      <button type="button" class="gumb-ikona" id="prostoriZapri" data-naslov="zapri"><svg data-ikona="x"></svg></button>
+    </div>
+    <p class="drobno" id="prostoriPod" data-t="prostoriPod"></p>
+    <div class="prostori-fizicni" id="prostoriFizicni" hidden>
+      <span class="drobno" data-t="zasloniFizicni"></span>
+      <div class="prostori-fizicni-gumbi">
+        <button type="button" class="gumb majhen" id="gumbRazpPodvojeno" data-razp="podvojeno"></button>
+        <button type="button" class="gumb majhen" id="gumbRazpRazsirjeno" data-razp="razsirjeno"></button>
+        <button type="button" class="gumb majhen" id="gumbRazpSamoPrvi" data-razp="samo_prvi"></button>
+      </div>
+    </div>
+    <div class="prostori-navidezni" id="prostoriNavidezniOvoj" hidden>
+      <button type="button" class="gumb majhen" id="gumbPodaljsaj"></button>
+    </div>
+    <div class="prostori-trak" id="prostoriTrak" role="group" aria-labelledby="prostoriNaslov"></div>
+    <div class="prostori-okna-odsek" id="prostoriOknaOdsek" hidden>
+      <div class="prostori-okna-glava">
+        <h4 id="prostoriOknaNaslov"></h4>
+        <span class="drobno" data-t="prostorOknaNamig"></span>
+      </div>
+      <div class="prostori-okna-mreza" id="prostoriOknaMreza" role="list"></div>
+    </div>
+    <div class="prostori-meni" id="prostoriMeni" role="group" aria-labelledby="prostoriMeniNaslov" hidden>
+      <h4 id="prostoriMeniNaslov" data-t="prostorMeniNaslov"></h4>
+      <div id="prostoriMeniVsebina"></div>
+    </div>
+    <p class="drobno prostori-stanje" id="prostoriStanje" aria-live="polite"></p>
+    <label class="prostori-rob drobno"><input type="checkbox" id="prostoriRob"> <span data-t="prostoriRob"></span></label>
+  </section>
+</div>
+<div id="obvestilo"></div>
+<script src="besedila.js"></script>
+<script src="izhod.js"></script>
+<script src="iskanje.js"></script>
+<script src="vgrajeno.js"></script>
+<script src="predvajaj_na_tv_pravila.js"></script>
+<script src="os.js"></script>
+<script src="kavc.js"></script>
+</body>
+</html>

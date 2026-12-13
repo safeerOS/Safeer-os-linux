@@ -1,0 +1,22 @@
+# Preizkusi, ki WebKit (WebKit, JavaScriptCore, Soup) nalozijo sele med izvajanjem in jih staticna analiza
+# tests/razvrstitev_webkit.py ne vidi (npr. lenoben uvoz v funkciji modula core ali podproces z ukazom iz spremenljivke).
+# Ena datoteka na vrstico, pot od korena repozitorija. Te datoteke tecejo v poslu preizkusi-webkit z nasim WebKitom,
+# ne v hitrih vratih. Kdaj dopisati: ko straza hitrih vrat preizkus podre (poskus nalaganja ali preskok »potrebuje
+# WebKit«) - povzetek teka pytest izpise datoteke pod »Poskusi nalaganja WebKita«.
+# 25. 10. 2026, hitra vrata na delo-133 natanko kot v CI: WebKit ali Soup nalozi koda, ki jo preizkus poklice (lenobno).
+tests/test_lupina_locena.py
+tests/test_os_scit.py
+tests/test_popravki_132d.py
+tests/test_popravki_138.py
+tests/test_predvajaj_na.py
+# 27. 10. 2026, CI 40540795447 (Iskalec 117): QML preizkusi nalozijo namizje (test_qml_enakost._namizje -> safeer_os) lenobno.
+tests/test_o_racunalniku.py
+tests/test_predogled_brez_dekodirnika.py
+# 4. 11. 2026, lokalni tek brez WebKita: podproces zazene safeer_os.py (--delovna, --okno) z WebKitom - ukaz je v
+# nizu skripte ali v klicu pomocnika, analiza ga ne vidi (namizje je ostalo brez okna: geometrija None).
+tests/test_monitorji_zivo.py
+tests/test_wayland_hidpi_zivo.py
+# 8. 11. 2026: HSTS za podvire (podproces z nasim WebKitom, hsts-subresource-upgrade.patch).
+tests/test_webkit_hsts_podviri.py
+# 11. 12. 2026, CI 48711833949: QML preizkus plosce Datoteke nalozi namizje (test_qml_dodatki._namizje) lenobno.
+tests/test_qml_datoteke_pogled.py
